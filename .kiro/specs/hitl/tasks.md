@@ -1,0 +1,42 @@
+# Human review plugin (`hitl`): Tasks
+
+Each task ends with passing tests. Run `python -m pytest -q`.
+
+- [x] 1. Core types (H1, H2, H3)
+  - [x] 1.1 `Pending.ticket_id`, `Pending.snapshot`, `Decision`
+  - [x] 1.2 `result_to_dict` and `result_from_dict`; property test: round trip for every result type
+- [x] 2. Workflow pause details (H6, H7)
+  - [x] 2.1 `RunOutcome` carries kind, step, tool, args
+  - [x] 2.2 `Grant` in `StepContext.tool`; `approved_by` passed to tools that declare it
+  - [x] 2.3 Property tests: 0 runs without a grant, 1 run with it, other args pause again
+- [x] 3. Core split and resume (H4, H5, H8)
+  - [x] 3.1 Split `_run` into prepare and `_continue`; existing tests stay green
+  - [x] 3.2 Snapshot builder (JSON check, redacted text, version, pack name)
+  - [x] 3.3 `Governed.resume` for reject, approve (step), correct, approve (tool)
+  - [x] 3.4 Stale snapshot, `max_holds`, budget check on resume
+  - [x] 3.5 Audit fields `resumes`, `human`, `approved_by`; chain still verifies
+- [x] 4. Plugin types and config
+  - [x] 4.1 `Ticket`, `Event`, errors; `HitlConfig` with routes and clear startup errors
+- [x] 5. Store
+  - [x] 5.1 `MemoryTicketStore` with version check
+  - [x] 5.2 `SqliteTicketStore`; one shared test suite for both stores
+  - [x] 5.3 Property test: two simultaneous decisions, one wins
+- [x] 6. Queue
+  - [x] 6.1 `open` with routes, no-approver failure
+  - [x] 6.2 `decide` with all checks (self-approval, role lists, action rules)
+  - [x] 6.3 `sweep` as specified; property tests for timing and idempotence
+  - [x] 6.4 `list_for`, `get_status`, `attach_result`, `stats`, `on_event`
+- [x] 7. Wire together (H9)
+  - [x] 7.1 `pack.py` loads `hitl:` and registers service `hitl`
+  - [x] 7.2 Core opens a ticket after every `Pending`; failure gives `hold_failed`
+  - [x] 7.3 `review(gov, ticket_id, approver, action, ...)` helper: decide, resume, attach result
+  - [x] 7.4 Event writer that puts ticket events in the audit log
+- [x] 8. End-to-end tests with an example pack
+  - [x] 8.1 Step hold: approve, correct, reject
+  - [x] 8.2 Tool hold: approve runs once, reject never runs
+  - [x] 8.3 SLA: silent approver, backup, overdue, late decision still works
+  - [x] 8.4 Restart: close and reopen a SQLite queue, resume still works
+- [x] 9. Kiro setup
+  - [x] 9.1 Steering `hitl.md`: sweep never decides, fail closed, steps keep JSON-safe state
+  - [x] 9.2 Hook: on save in `plugins/hitl/`, run `pytest tests/hitl -q`
+- [ ] 10. Later (not now): notifications, approver rotas, multi-step approval chains

@@ -57,6 +57,8 @@ class Pending:
     reason: str
     request_id: str = ""
     state: dict[str, Any] = field(default_factory=dict)
+    ticket_id: str | None = None  # set when a review queue holds this request
+    snapshot: dict[str, Any] = field(default_factory=dict, repr=False)  # private: only resume reads it
 
 
 @dataclass(frozen=True)
@@ -72,3 +74,29 @@ class BudgetExhausted:
 
 
 Result = Union[Answer, Blocked, Pending, Unavailable, BudgetExhausted]
+
+
+@dataclass(frozen=True)
+class Decision:
+    """A human decision on a held request. ``action``: approve | correct | reject."""
+
+    action: str
+    approver: str
+    ticket_id: str
+    at: float
+    text: str | None = None
+    reason: str | None = None
+
+
+_RESULT_TYPES = {c.__name__: c for c in (Answer, Blocked, Pending, Unavailable, BudgetExhausted)}
+
+
+def result_to_dict(result: "Result") -> dict[str, Any]:
+    """JSON-safe form of a result. The private snapshot of a Pending is left out."""
+    d = {f: getattr(result, f) for f in result.__dataclass_fields__ if f != "snapshot"}
+    return {"type": type(result).__name__, **d}
+
+
+def result_from_dict(d: dict[str, Any]) -> "Result":
+    d = dict(d)
+    return _RESULT_TYPES[d.pop("type")](**d)

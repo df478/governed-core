@@ -39,6 +39,11 @@ print(gov.audit.verify())   # hash chain check
 Add a `rag:` block to a pack and call `ctx.service("rag").search(question, AccessContext(role), audit=ctx.extra)` in a step.
 Access is checked before search, weak evidence returns `NoEvidence`, and every search is audited. See `packs/rag_example/`.
 
+## Human review plugin (optional)
+
+Add a `hitl:` block to a pack. A run that pauses (a step sets `needs_approval`, or a side-effect tool is called) becomes a ticket for a named approver with a deadline and a backup.
+`plugins.hitl.review(gov, ticket_id, approver, "approve" | "correct" | "reject")` decides it and continues the run. A late sweep moves tickets to the backup, then marks them overdue. It never answers for anyone. See `packs/hitl_example/`.
+
 ## Make an app
 
 Copy `packs/example/` and edit:
@@ -51,7 +56,7 @@ A bad pack fails at startup with the file and key in the message.
 
 ## Status
 
-Core (6 controls) and the RAG plugin are built and tested. Planned plugins, each with its own spec: human approval queue, evals, observability.
+Core (6 controls), the RAG plugin and the human review plugin are built and tested. Planned plugins, each with its own spec: evals, observability.
 `BedrockProvider` is written but not tested against the real service.
 
 ## Built with Kiro

@@ -1,0 +1,31 @@
+name: hitl_example
+approved_models: [fake-small, fake-large]
+routing: { low: fake-small, medium: fake-large, high: fake-large }
+fallback: [fake-small]
+retries: 0
+backoff_s: 0.0
+budget:
+  monthly_usd: 50
+  per_user_usd: 5
+  rate_per_min: 100
+  saver_threshold: 0.8
+prices:
+  fake-small: { in: 1.0, out: 5.0 }
+  fake-large: { in: 3.0, out: 15.0 }
+guardrails:
+  input: [injection, pii]
+  output: [pii]
+tools:
+  send_payment: { fn: tools.send_payment, side_effect: true }
+hitl:
+  store: memory
+  sla_hours: 1
+  backup_sla_hours: 2
+  approvers: [diego]
+  backups: [elena]
+  max_holds: 3
+workflow:
+  max_steps: 6
+  steps:
+    - { name: write, fn: steps.write, prompt: answer.v1 }
+    - { name: act, fn: steps.act, allowed_tools: [send_payment] }

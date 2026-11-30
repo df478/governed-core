@@ -1,6 +1,9 @@
 """R5: ordered steps with state, a tool allowlist, approval pauses and a step cap."""
 from __future__ import annotations
 
+import hashlib
+import inspect
+import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Sequence
 
@@ -33,6 +36,20 @@ class ToolSpec:
     side_effect: bool = False
 
 
+def args_hash(tool: str, args: dict) -> str:
+    body = json.dumps({"tool": tool, "args": args}, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+@dataclass
+class Grant:
+    """One-time permission for one exact tool call, given by a human approver."""
+
+    tool: str
+    digest: str
+    approver: str
+
+
 class ToolDenied(Exception):
     def __init__(self, tool: str):
         super().__init__(f"tool not allowed: {tool}")
@@ -43,7 +60,7 @@ class NeedsApproval(Exception):
     def __init__(self, tool: str, args: dict):
         super().__init__(f"tool needs approval: {tool}")
         self.tool = tool
-        self.args = args
+        self.call_args = args  # not "args": BaseException.args would turn a dict into a tuple of keys
 
 
 class RunAbort(Exception):
@@ -70,6 +87,7 @@ class StepContext:
         tool_log: list[dict],
         services: dict[str, Any] | None = None,
         extra: dict[str, Any] | None = None,
+        grants: list[Grant] | None = None,
     ):
         self.ctx = ctx
         self._llm = llm
@@ -78,6 +96,7 @@ class StepContext:
         self.tool_log = tool_log
         self.services = services if services is not None else {}
         self.extra = extra if extra is not None else {}
+        self.grants = grants if grants is not None else []
         self.step: StepSpec | None = None
 
     def service(self, name: str) -> Any:
@@ -98,11 +117,20 @@ class StepContext:
         if name not in allowed or spec is None:
             self.tool_log.append({"tool": name, "args": args, "status": "denied"})
             raise ToolDenied(name)
+        entry: dict[str, Any] = {"tool": name, "args": args}
+        call_args = dict(args)
         if spec.side_effect:
-            self.tool_log.append({"tool": name, "args": args, "status": "needs_approval"})
-            raise NeedsApproval(name, args)
-        result = spec.fn(**args)
-        self.tool_log.append({"tool": name, "args": args, "status": "ok"})
+            digest = args_hash(name, args)
+            grant = next((g for g in self.grants if g.tool == name and g.digest == digest), None)
+            if grant is None:
+                self.tool_log.append({**entry, "status": "needs_approval"})
+                raise NeedsApproval(name, args)
+            self.grants.remove(grant)  # used up: it runs once
+            entry["approved_by"] = grant.approver
+            if "approved_by" in inspect.signature(spec.fn).parameters:
+                call_args["approved_by"] = grant.approver
+        result = spec.fn(**call_args)
+        self.tool_log.append({**entry, "status": "ok"})
         return result
 
 
@@ -111,11 +139,15 @@ class RunOutcome:
     status: str  # done | pending | limit | denied
     state: State
     detail: str = ""
+    # For a pause: {"kind": "step"|"tool", "step": name, "next_index": int, "tool": name|None, "args": dict|None}
+    pause: dict[str, Any] | None = None
 
 
-def run(steps: Sequence[StepSpec], state: State, sctx: StepContext, max_steps: int) -> RunOutcome:
+def run(
+    steps: Sequence[StepSpec], state: State, sctx: StepContext, max_steps: int, start_index: int = 0
+) -> RunOutcome:
     index = {s.name: i for i, s in enumerate(steps)}
-    i = executed = 0
+    i, executed = start_index, 0
     while i < len(steps):
         if executed >= max_steps:
             return RunOutcome("limit", state, f"max_steps={max_steps}")
@@ -128,7 +160,8 @@ def run(steps: Sequence[StepSpec], state: State, sctx: StepContext, max_steps: i
         except NeedsApproval as e:
             state.needs_approval = f"tool:{e.tool}"
             sctx.events.append({"event": "pause", "step": step.name, "reason": state.needs_approval})
-            return RunOutcome("pending", state, state.needs_approval)
+            pause = {"kind": "tool", "step": step.name, "next_index": i, "tool": e.tool, "args": e.call_args}
+            return RunOutcome("pending", state, state.needs_approval, pause)
         except ToolDenied as e:
             sctx.events.append({"event": "tool_denied", "step": step.name, "tool": e.tool})
             return RunOutcome("denied", state, e.tool)
@@ -138,13 +171,13 @@ def run(steps: Sequence[StepSpec], state: State, sctx: StepContext, max_steps: i
         sctx.events.append(
             {"event": "state_change", "step": step.name, "keys": sorted(state.data), "has_output": state.output is not None}
         )
+        if state.goto and state.goto not in index:
+            raise ValueError(f"step {step.name}: goto unknown step {state.goto!r}")
+        nxt = index[state.goto] if state.goto else i + 1
         if state.needs_approval:
             sctx.events.append({"event": "pause", "step": step.name, "reason": state.needs_approval})
-            return RunOutcome("pending", state, state.needs_approval)
-        if state.goto:
-            if state.goto not in index:
-                raise ValueError(f"step {step.name}: goto unknown step {state.goto!r}")
-            i, state.goto = index[state.goto], None
-        else:
-            i += 1
+            pause = {"kind": "step", "step": step.name, "next_index": nxt, "tool": None, "args": None}
+            return RunOutcome("pending", state, state.needs_approval, pause)
+        state.goto = None
+        i = nxt
     return RunOutcome("done", state)

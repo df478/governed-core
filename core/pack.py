@@ -164,6 +164,14 @@ def load_pack(path: str | Path) -> Pack:
         except RagConfigError as e:
             raise PackError(f"{w}: rag: {e}") from e
 
+    if "hitl" in cfg:
+        from plugins.hitl import HitlConfigError, build_hitl  # optional plugin, loaded only when asked
+
+        try:
+            services["hitl"] = build_hitl(cfg["hitl"], root, lambda dotted: resolve(root, dotted))
+        except HitlConfigError as e:
+            raise PackError(f"{w}: hitl: {e}") from e
+
     return Pack(
         root=root,
         config=cfg,

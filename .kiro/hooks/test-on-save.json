@@ -14,6 +14,13 @@
       "matcher": "plugins[\\\\/]rag[\\\\/].*\\.py$",
       "action": { "type": "command", "command": "python -m pytest tests/rag -q -x" },
       "timeout": 120
+    },
+    {
+      "name": "Run human review tests first when the hitl plugin changes",
+      "trigger": "PostFileSave",
+      "matcher": "plugins[\\\\/]hitl[\\\\/].*\\.py$",
+      "action": { "type": "command", "command": "python -m pytest tests/hitl -q -x" },
+      "timeout": 120
     }
   ]
 }
