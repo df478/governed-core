@@ -1,0 +1,28 @@
+name: example
+approved_models: [fake-small, fake-large]
+routing: { low: fake-small, medium: fake-large, high: fake-large }
+fallback: [fake-small]
+timeout_s: 10
+retries: 1
+backoff_s: 0.0
+max_tokens: 1024
+saver_max_tokens: 256
+budget:
+  monthly_usd: 50
+  per_user_usd: 2
+  rate_per_min: 20
+  saver_threshold: 0.8
+prices: # USD per 1M tokens
+  fake-small: { in: 1.0, out: 5.0 }
+  fake-large: { in: 3.0, out: 15.0 }
+guardrails:
+  max_length: 2000
+  input: [injection, pii, max_length]
+  output: [pii]
+tools:
+  lookup: { fn: tools.lookup, side_effect: false }
+  send_payment: { fn: tools.send_payment, side_effect: true }
+workflow:
+  max_steps: 8
+  steps:
+    - { name: answer, fn: steps.answer, prompt: answer.v1, allowed_tools: [lookup] }

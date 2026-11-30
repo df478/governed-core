@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run all tests when core, plugins, tests or packs change",
+      "trigger": "PostFileSave",
+      "matcher": "(core|plugins|tests|packs)[\\\\/].*\\.(py|yaml|md)$",
+      "action": { "type": "command", "command": "python -m pytest -q -x" },
+      "timeout": 180
+    },
+    {
+      "name": "Run RAG tests first when the RAG plugin changes",
+      "trigger": "PostFileSave",
+      "matcher": "plugins[\\\\/]rag[\\\\/].*\\.py$",
+      "action": { "type": "command", "command": "python -m pytest tests/rag -q -x" },
+      "timeout": 120
+    }
+  ]
+}

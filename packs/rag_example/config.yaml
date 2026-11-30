@@ -1,0 +1,29 @@
+name: rag_example
+approved_models: [fake-small, fake-large]
+routing: { low: fake-small, medium: fake-large, high: fake-large }
+fallback: [fake-small]
+timeout_s: 10
+retries: 1
+backoff_s: 0.0
+budget:
+  monthly_usd: 50
+  per_user_usd: 2
+  rate_per_min: 20
+  saver_threshold: 0.8
+prices:
+  fake-small: { in: 1.0, out: 5.0 }
+  fake-large: { in: 3.0, out: 15.0 }
+guardrails:
+  input: [injection, pii, max_length]
+  output: [pii]
+rag:
+  docs: docs/
+  store: memory
+  embedder: hash
+  top_k: 3
+  levels: { staff: 1, manager: 2, admin: 3 }
+  access_levels: { public: 0, internal: 1, restricted: 2, secret: 3 }
+workflow:
+  max_steps: 4
+  steps:
+    - { name: ask, fn: steps.ask, prompt: answer.v1 }
