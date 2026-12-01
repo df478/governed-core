@@ -19,5 +19,5 @@ bedrock = ["boto3>=1.34"]
 include = ["core*", "plugins*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["tests", "app-compliance/tests"]
+pythonpath = [".", "app-compliance"]

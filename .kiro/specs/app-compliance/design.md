@@ -176,3 +176,20 @@ Design rules: light and dark theme from system, large text, visible focus, statu
 | Tools | `create_exception_request` never runs before approval; runs exactly once after. |
 | Cost | `cost_estimate.py` equals the ADR numbers within one cent. |
 | API | Wrong role gives 403 for every protected route. A requester cannot read another user's request. |
+
+## Changes made while building (the code is the truth where it differs above)
+
+| Spec said | Built | Why |
+|---|---|---|
+| Folder `app/`, `classify.py` in `pack/` | `compliance_app/` (code and page), `pack/` holds only config, steps, tools, prompts, docs | Two apps will sit side by side. Package names must differ. A pack file cannot import a sibling file. |
+| Prompts: answer, verify, abstain, escalate | `answer.v2`, `abstain.v1`, `conflict.v1` | No judge model, so no verify prompt. The "waiting for review" text is fixed in `server.py`. |
+| Sweep on a timer | Sweep on every read of tickets or status, plus demo routes `sweep` and `advance` | No background thread to manage, and tests stay exact. |
+| Only a step list in config | Core goto `END` and `max_steps: 14` | A step that holds a draft must stop the flow. A wider retry runs the middle steps twice. |
+| `Pending.state` is the run state | Only `state.data["public"]` is returned | Held evidence and drafts must not reach the requester. |
+| Tool hold shows nothing | Tool name and arguments are added to the reviewer's view | An approver must see exactly which call they approve. |
+| Retrieval on chunk text | Title is matched and embedded too; pack sets `min_coverage: 0.4`; more filler words | "AML thresholds" lives in the title. One shared word ("policy") must not count as evidence. |
+| Budget check on every resume | Only on `approve`. A person's own text (`correct`) costs nothing | A request held for budget reasons has to be answerable by hand. |
+| `decision` is always `answered` | A step may set `audit_decision` (the app uses `abstained`) | The ops view counts abstentions from the audit log. |
+| Conflict held only for medium or high | A conflict raises risk to medium, so it is always held | Simpler and safer. |
+
+Not done: a person checking the page in a browser (8.4), and a public deploy (10.2).

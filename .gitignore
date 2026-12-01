@@ -6,4 +6,5 @@ __pycache__/
 .env
 .env.*
 audit/
+app-compliance/data/
 # NOTE: never ignore .kiro/ (the contest requires it in the repo)

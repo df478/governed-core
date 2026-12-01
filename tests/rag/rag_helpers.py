@@ -38,7 +38,7 @@ def make_chunk(i, text, roles, level="internal", current=True, version="1", tags
 def load(store, chunks, embedder=None):
     emb = embedder or HashEmbedder()
     for c in chunks:
-        store.replace_document(c.doc_key, "fp-" + c.chunk_id, [c], emb.embed([c.text]))
+        store.replace_document(c.doc_key, "fp-" + c.chunk_id, [c], emb.embed([c.search_text]))
     return store
 
 

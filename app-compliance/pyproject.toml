@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compliance-app"
+version = "0.1.0"
+description = "Compliance Assistant demo built on Governed Core (install the core first: pip install -e ..)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# governed-core is NOT listed on purpose: install it from the repository root (pip install -e ..),
+# so a pip install can never fetch a different package with the same name from the internet.
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["compliance_app*"]
+
+[tool.setuptools.package-data]
+compliance_app = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", ".."]

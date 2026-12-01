@@ -2,44 +2,44 @@
 
 Each task ends with passing tests.
 
-- [ ] 0. Prerequisites (separate specs)
+- [x] 0. Prerequisites (separate specs)
   - [x] 0.1 Write the `hitl` plugin spec (queue, SLA, backup, resume) to the interface in design.md
   - [x] 0.2 Build `plugins/hitl/` and `Governed.resume()`
-- [ ] 1. Core changes (R9), each with tests in `tests/`
-  - [ ] 1.1 `ctx.raise_risk` (property: risk never goes down; router uses current risk)
-  - [ ] 1.2 `Answer.data` from `state.data["result"]`
-  - [ ] 1.3 `duration_ms` in audit records
-  - [ ] 1.4 `ctx.render(prompt_id, **vars)` with audit entry
-- [ ] 2. `ExtractiveProvider` in `plugins/rag/extractive.py`
-  - [ ] 2.1 Quotes the best sentences of the prompt's `[S#]` context, keeps the markers
-  - [ ] 2.2 Property: every marker it writes exists in the context
-- [ ] 3. App skeleton
-  - [ ] 3.1 `app-compliance/` folder, `pyproject.toml`, README stub
-  - [ ] 3.2 Synthetic corpus (9 files from design.md)
-  - [ ] 3.3 `pack/config.yaml`, prompts (answer, verify, abstain, escalate)
-- [ ] 4. Classifier and steps
-  - [ ] 4.1 `classify.py` with unit and property tests (English and Spanish)
-  - [ ] 4.2 `steps.py`: classify, retrieve, assess_conflict, generate, verify, propose_action, decide, abstain
-  - [ ] 4.3 `tools.py`: `open_doc_review`, `create_exception_request` (side effect)
-- [ ] 5. Ten scenario tests (R11.1), one per row, using a fake clock
-- [ ] 6. API (R10.1, R10.2)
-  - [ ] 6.1 Routes, demo users, role checks
-  - [ ] 6.2 SLA sweep timer and `DEMO_MODE` routes
-  - [ ] 6.3 API tests (403 matrix, own-request rule)
-- [ ] 7. Ops numbers from audit (`ops.py`) with tests
-- [ ] 8. Page
-  - [ ] 8.1 Ask tab and answer card
-  - [ ] 8.2 Approvals tab
-  - [ ] 8.3 Ops and Audit tabs
-  - [ ] 8.4 Check in a browser: desktop, phone width, dark theme, keyboard only
-- [ ] 9. Evals and cost
-  - [ ] 9.1 `golden.yaml` (15 cases or more) and `run_evals.py` report
-  - [ ] 9.2 Test that fails if a threshold in R11.2 is missed
-  - [ ] 9.3 `cost_estimate.py` and test against the ADR numbers
-- [ ] 10. Ship
-  - [ ] 10.1 `Dockerfile`, `/health`, runs with no keys
-  - [ ] 10.2 Deploy a public demo (needs the user's account, so ask first)
-  - [ ] 10.3 README: run steps, demo script, "Demo to production" table
-- [ ] 11. Kiro setup
-  - [ ] 11.1 Steering `app-compliance.md` (domain words stay in this folder; never edit core for domain needs)
-  - [ ] 11.2 Hook: on save in `app-compliance/`, run its tests
+- [x] 1. Core changes (R9), each with tests in `tests/`
+  - [x] 1.1 `ctx.raise_risk` (property: risk never goes down; router uses current risk)
+  - [x] 1.2 `Answer.data` from `state.data["result"]`
+  - [x] 1.3 `duration_ms` in audit records
+  - [x] 1.4 `ctx.render(prompt_id, **vars)` with audit entry
+- [x] 2. `ExtractiveProvider` in `plugins/rag/extractive.py`
+  - [x] 2.1 Quotes the best sentences of the prompt's `[S#]` context, keeps the markers
+  - [x] 2.2 Property: every marker it writes exists in the context
+- [x] 3. App skeleton
+  - [x] 3.1 `app-compliance/` folder, `pyproject.toml`, README stub
+  - [x] 3.2 Synthetic corpus (9 files from design.md)
+  - [x] 3.3 `pack/config.yaml`, prompts (answer, verify, abstain, escalate)
+- [x] 4. Classifier and steps
+  - [x] 4.1 `classify.py` with unit and property tests (English and Spanish)
+  - [x] 4.2 `steps.py`: classify, retrieve, assess_conflict, generate, verify, propose_action, decide, abstain
+  - [x] 4.3 `tools.py`: `open_doc_review`, `create_exception_request` (side effect)
+- [x] 5. Ten scenario tests (R11.1), one per row, using a fake clock
+- [x] 6. API (R10.1, R10.2)
+  - [x] 6.1 Routes, demo users, role checks
+  - [x] 6.2 SLA sweep timer and `DEMO_MODE` routes
+  - [x] 6.3 API tests (403 matrix, own-request rule)
+- [x] 7. Ops numbers from audit (`ops.py`) with tests
+- [x] 8. Page
+  - [x] 8.1 Ask tab and answer card
+  - [x] 8.2 Approvals tab
+  - [x] 8.3 Ops and Audit tabs
+  - [ ] 8.4 Check in a browser: desktop, phone width, dark theme, keyboard only (NOT DONE: needs a person; the live start and API checks pass)
+- [x] 9. Evals and cost
+  - [x] 9.1 `golden.yaml` (15 cases or more) and `run_evals.py` report
+  - [x] 9.2 Test that fails if a threshold in R11.2 is missed
+  - [x] 9.3 `cost_estimate.py` and test against the ADR numbers
+- [x] 10. Ship
+  - [x] 10.1 `Dockerfile`, `/health`, runs with no keys
+  - [ ] 10.2 Deploy a public demo (NOT DONE: needs the user's account. The Docker image builds and answers on a local socket)
+  - [x] 10.3 README: run steps, demo script, "Demo to production" table
+- [x] 11. Kiro setup
+  - [x] 11.1 Steering `app-compliance.md` (domain words stay in this folder; never edit core for domain needs)
+  - [x] 11.2 Hook: on save in `app-compliance/`, run its tests

@@ -38,7 +38,7 @@ def rank(
     candidates: list[tuple[Chunk, Sequence[float]]], query_text: str, query_vec: Sequence[float], limit: int
 ) -> tuple[Scored, Scored]:
     """Score only the candidates given. The caller has already removed unreadable chunks."""
-    kw = bm25.scores(query_text, [c.text for c, _ in candidates])
+    kw = bm25.scores(query_text, [c.search_text for c, _ in candidates])
     bm = [(c, s) for (c, _), s in zip(candidates, kw) if s > 0]
     bm.sort(key=lambda x: (-x[1], x[0].chunk_id))
     vec = [(c, _cos(query_vec, v)) for c, v in candidates]

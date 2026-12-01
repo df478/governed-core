@@ -44,6 +44,7 @@ class Answer:
     tokens_out: int = 0
     cost: float = 0.0
     request_id: str = ""
+    data: dict[str, Any] = field(default_factory=dict)  # from state.data["result"]: what a page may show
 
 
 @dataclass(frozen=True)

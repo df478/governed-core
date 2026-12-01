@@ -1,0 +1,64 @@
+name: compliance
+# Models named as in the brief. The shipped providers are an extractive stand-in that needs no keys.
+# For a real model, see README ("Use a real model").
+approved_models: [claude-haiku, claude-sonnet]
+routing: { low: claude-haiku, medium: claude-sonnet, high: claude-sonnet }
+fallback: [claude-haiku]
+timeout_s: 20
+retries: 1
+backoff_s: 0.2
+max_tokens: 700
+saver_max_tokens: 200
+providers:
+  claude-haiku: { type: plugins.rag.extractive.ExtractiveProvider, max_sentences: 2 }
+  claude-sonnet: { type: plugins.rag.extractive.ExtractiveProvider, max_sentences: 3 }
+prices: # USD per 1M tokens, from the brief
+  claude-haiku: { in: 1.0, out: 5.0 }
+  claude-sonnet: { in: 3.0, out: 15.0 }
+budget:
+  monthly_usd: 2000
+  per_user_usd: 4
+  rate_per_min: 20
+  saver_threshold: 0.8
+guardrails:
+  max_length: 1500
+  input: [injection, pii, max_length]
+  output: [pii]
+tools:
+  open_doc_review: { fn: tools.open_doc_review, side_effect: false }
+  create_exception_request: { fn: tools.create_exception_request, side_effect: true }
+rag:
+  docs: docs/
+  store: memory
+  embedder: hash
+  top_k: 4
+  min_coverage: 0.4
+  rerank_k: 20
+  levels:
+    operations: 1
+    finance: 1
+    customer_service: 1
+    compliance: 2
+    compliance_officer: 2
+    legal: 3
+  access_levels: { public: 0, internal: 1, restricted: 2, confidential: 3 }
+hitl:
+  store: memory
+  sla_hours: 4
+  backup_sla_hours: 4
+  approvers: [diego]
+  backups: [elena]
+  max_holds: 3
+  routes:
+    tool: { approvers: [diego], backups: [elena], sla_hours: 1 }
+workflow:
+  max_steps: 14   # a wider retry after a citation failure runs the middle steps twice
+  steps:
+    - { name: classify, fn: steps.classify_request }
+    - { name: retrieve, fn: steps.retrieve }
+    - { name: assess_conflict, fn: steps.assess_conflict }
+    - { name: generate, fn: steps.generate, prompt: answer.v2 }
+    - { name: verify, fn: steps.verify }
+    - { name: propose_action, fn: steps.propose_action, allowed_tools: [create_exception_request] }
+    - { name: decide, fn: steps.decide }
+    - { name: abstain, fn: steps.abstain, allowed_tools: [open_doc_review] }

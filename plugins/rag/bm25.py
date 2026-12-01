@@ -12,6 +12,7 @@ _TOKEN = re.compile(r"\w+")
 STOPWORDS = frozenset(
     """a an the of to in on at for from by with and or but not is are was were be do does did i my me we our you your
     it its this that these those how what which who when where why can may must per as if then than so
+    long many much often have has had will would should could any about
     el la los las un una unos unas de del al en y o pero no es son fue ser con por para que como cual quien cuando
     donde mi mis su sus se lo le les""".split()
 )

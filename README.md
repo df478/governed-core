@@ -64,3 +64,9 @@ Core (6 controls), the RAG plugin and the human review plugin are built and test
 Specs, steering and hooks are in `.kiro/`. See `.kiro/specs/core/`.
 
 MIT License.
+
+## Apps built on the core
+
+| App | Folder | What it is |
+|---|---|---|
+| Compliance Assistant | `app-compliance/` | Web app: policy questions with sources, review queue, ops and audit views. See its README. |

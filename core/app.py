@@ -36,7 +36,6 @@ from core.workflow import Grant, RunAbort, State, StepContext, args_hash, run
 
 SNAPSHOT_VERSION = 1
 DEFAULT_MAX_HOLDS = 3
-HIDDEN_WHILE_HELD = ("draft", "review_view")  # never in the Pending that goes back to the requester
 
 
 def build_providers(pack: Pack) -> dict[str, Provider]:
@@ -96,6 +95,7 @@ class Governed:
     # -- public ---------------------------------------------------------------
 
     def handle(self, request: Request) -> Result:
+        t0 = time.perf_counter()
         rid = uuid.uuid4().hex
         rec = self._new_record(request, rid, request.text)
         try:
@@ -103,10 +103,37 @@ class Governed:
         except Exception as e:  # a bug in a step must not skip the audit
             rec["steps"].append({"event": "error", "type": type(e).__name__, "message": str(e)})
             result = Blocked("internal_error")
-        return self._finish(rec, rid, result)
+        return self._finish(rec, rid, result, t0)
+
+    def queue_manual(self, request: Request, request_id: str, reason: str, view: dict) -> str | None:
+        """Open a review ticket that a person answers by hand ("correct"). For a request the
+        system cannot run (for example the budget is spent). Returns the ticket id, or None
+        if there is no queue or it failed. The question text is redacted first."""
+        queue = self.pack.services.get("hitl")
+        if queue is None:
+            return None
+        text, _, _ = run_checks([c for c in self.pack.checks_in if getattr(c, "name", "") == "pii"], request.text,
+                                Ctx(request, request_id, self.pack.name), "input")
+        snapshot = {
+            "v": SNAPSHOT_VERSION,
+            "pack": self.pack.name,
+            "request": {"user": request.user, "role": request.role, "text": text, "risk": request.risk,
+                        "critical": request.critical},
+            "request_id": request_id,
+            "holds": 1,
+            "state": {"data": {"input": text}, "output": None},
+            "pause": {"kind": "step", "step": self.pack.steps[-1].name, "next_index": len(self.pack.steps),
+                      "tool": None, "args": None},
+        }
+        try:
+            return queue.open(request_id=request_id, requester=request.user, requester_role=request.role,
+                              kind="step", reason=reason, view=view, snapshot=snapshot)
+        except Exception:
+            return None
 
     def resume(self, snapshot: dict, decision: Decision) -> Result:
         """Continue a held run after a human decision. Writes its own audit record."""
+        t0 = time.perf_counter()
         rid = uuid.uuid4().hex
         req_d = snapshot.get("request") or {}
         try:
@@ -126,7 +153,7 @@ class Governed:
         except Exception as e:
             rec["steps"].append({"event": "error", "type": type(e).__name__, "message": str(e)})
             result = Blocked("internal_error")
-        return self._finish(rec, rid, result)
+        return self._finish(rec, rid, result, t0)
 
     # -- internals ------------------------------------------------------------
 
@@ -138,6 +165,7 @@ class Governed:
             "role": request.role,
             "input": text,
             "risk": request.risk,
+            "risk_initial": request.risk,
             "steps": [],
             "tools": [],
             "prompts": [],
@@ -150,8 +178,9 @@ class Governed:
             "extra": {},
         }
 
-    def _finish(self, rec: dict, rid: str, result: Result) -> Result:
+    def _finish(self, rec: dict, rid: str, result: Result, t0: float) -> Result:
         result = replace(result, request_id=rid)
+        rec["duration_ms"] = int((time.perf_counter() - t0) * 1000)
         for k, v in rec.pop("extra").items():  # what services reported (documents consulted, ...)
             rec.setdefault(k, v)
         self.audit.write(rec)  # if this fails, the caller sees the error: no silent gaps
@@ -211,13 +240,15 @@ class Governed:
             return Blocked("bad_decision")
 
         request = Request(**snap["request"])
-        verdict = self.ledger.check(request.user, request.critical, record=False)  # no rate-limit count
-        if not verdict.allowed:
-            rec["steps"].append({"event": "budget_refused", "reason": verdict.reason})
-            rec["decision"] = "budget_exhausted"
-            return BudgetExhausted(verdict.reason)
+        if decision.action == "approve":  # a person's own text costs nothing, so only approve is checked
+            verdict = self.ledger.check(request.user, request.critical, record=False)  # no rate-limit count
+            if not verdict.allowed:
+                rec["steps"].append({"event": "budget_refused", "reason": verdict.reason})
+                rec["decision"] = "budget_exhausted"
+                return BudgetExhausted(verdict.reason)
 
         state = State(data=copy.deepcopy(snap["state"]["data"]), output=snap["state"]["output"])
+        state.data["human"] = {"approver": decision.approver, "action": decision.action}  # steps may read it
         text = request.text
         grants: list[Grant] = []
         if pause["kind"] == "tool":
@@ -226,7 +257,7 @@ class Governed:
             draft = state.data.get("draft")
             if decision.action == "correct":
                 state.output = decision.text
-                state.data["human_corrected"] = True
+                state.data["human"]["corrected"] = True
                 rec["human"]["corrected"] = True
             elif state.output is None and isinstance(draft, str) and draft:
                 state.output = draft
@@ -257,7 +288,7 @@ class Governed:
             trace: list[dict] = []
             res = self.router.complete(
                 prompt,
-                risk=request.risk,
+                risk=sctx.risk,  # may have been raised by a step
                 max_tokens=self.saver_max_tokens if saver else self.max_tokens,
                 saver_model=self.ledger.cheapest(self.pack.approved_models) if saver else None,
                 trace=trace,
@@ -272,14 +303,21 @@ class Governed:
             rec["model"] = res.model
             return res.text
 
+        def render(prompt_id: str, variables: dict) -> str:
+            prompt, meta = self.pack.prompts.render(prompt_id, variables)
+            rec["prompts"].append({"name": meta.id, "version": meta.version})
+            return prompt
+
         sctx = StepContext(
-            ctx, llm, self.pack.tools, rec["steps"], rec["tools"], self.pack.services, rec["extra"], grants
+            ctx, llm, self.pack.tools, rec["steps"], rec["tools"], self.pack.services, rec["extra"], grants, render
         )
         try:
             outcome = run(self.pack.steps, state, sctx, self.max_steps, start)
         except RunAbort as a:
+            rec["risk"] = sctx.risk
             rec["decision"] = "unavailable" if isinstance(a.result, Unavailable) else "budget_exhausted"
             return a.result
+        rec["risk"] = sctx.risk
 
         if outcome.status == "limit":
             rec["decision"] = "blocked"
@@ -300,13 +338,20 @@ class Governed:
             rec["decision"] = "blocked"
             return Blocked(reason)
         rec["output"] = out
-        rec["decision"] = "answered"
+        named = outcome.state.data.get("audit_decision")  # a step may name the audit decision (e.g. "abstained")
+        rec["decision"] = named if isinstance(named, str) else "answered"
+        shown = outcome.state.data.get("result")
+        data = dict(shown) if isinstance(shown, dict) else {}
+        data.setdefault("risk", sctx.risk)
+        if "human" in outcome.state.data:
+            data["human"] = outcome.state.data["human"]
         return Answer(
             text=out,
             model=rec["model"],
             tokens_in=rec["tokens_in"],
             tokens_out=rec["tokens_out"],
             cost=rec["cost"],
+            data=data,
         )
 
     def _hold(self, request: Request, rid: str, rec: dict, outcome: Any, holds: int, text: str) -> Result:
@@ -319,7 +364,7 @@ class Governed:
                 "user": request.user,
                 "role": request.role,
                 "text": text,  # after input redaction
-                "risk": request.risk,
+                "risk": rec["risk"],  # the level reached so far, so a resume keeps it
                 "critical": request.critical,
             },
             "request_id": rid,
@@ -341,7 +386,11 @@ class Governed:
                     requester_role=request.role,
                     kind=outcome.pause["kind"],
                     reason=outcome.detail,
-                    view=outcome.state.data.get("review_view", {}),
+                    view={
+                        **outcome.state.data.get("review_view", {}),
+                        # a person approving a tool call must see exactly which call
+                        **({"tool": outcome.pause["tool"], "args": outcome.pause["args"]} if outcome.pause["kind"] == "tool" else {}),
+                    },
                     snapshot=snapshot,
                 )
             except Exception as e:
@@ -350,9 +399,10 @@ class Governed:
                 return Blocked("hold_failed")
             rec["ticket_id"] = ticket_id
         rec["decision"] = "pending"
+        public = outcome.state.data.get("public")
         return Pending(
             outcome.detail,
-            state={k: v for k, v in outcome.state.data.items() if k not in HIDDEN_WHILE_HELD},
+            state=public if isinstance(public, dict) else {},  # only what a step marked as public
             ticket_id=ticket_id,
             snapshot=snapshot,
         )

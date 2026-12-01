@@ -139,7 +139,7 @@ def ingest_folder(
         if key in existing and existing[key] == fp:
             report.skipped.append(key)
             continue
-        vectors = embedder.embed([c.text for c in kept[key]]) if kept[key] else []
+        vectors = embedder.embed([c.search_text for c in kept[key]]) if kept[key] else []
         store.replace_document(key, fp, kept[key], vectors)
         (report.updated if key in existing else report.added).append(key)
     for key in sorted(set(existing) - set(docs)):

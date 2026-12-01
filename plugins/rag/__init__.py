@@ -1,6 +1,7 @@
 """Optional RAG plugin. A pack turns it on with a `rag:` block in config.yaml."""
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol, Sequence
@@ -132,9 +133,13 @@ class Rag:
         *,
         include_old: bool = False,
         audit: dict | None = None,
+        top_k: int | None = None,
     ) -> Evidence | NoEvidence:
-        """Find evidence this user may read. ``audit`` is ``ctx.extra`` of the step."""
+        """Find evidence this user may read. ``audit`` is ``ctx.extra`` of the step.
+        ``top_k`` overrides the configured value for this call (a wider second try)."""
         c = self.cfg
+        if top_k is not None:
+            c = dataclasses.replace(c, top_k=top_k, rerank_k=max(c.rerank_k, top_k))
         qvec = self.embedder.embed([query])[0]
         flt = AccessFilter(access.role, self.policy)
         bm, vec = self.store.search(query, qvec, flt, include_old, c.rerank_k)
@@ -150,7 +155,7 @@ class Rag:
         if hits:
             # Drop hits that share too few of the question's words (a lone word like "year" is not evidence).
             qtokens = set(tokenize(query))
-            hits = [h for h in hits if coverage(qtokens, h.chunk.text) >= c.min_coverage]
+            hits = [h for h in hits if coverage(qtokens, h.chunk.search_text) >= c.min_coverage]
             result = (
                 assess(hits[: c.top_k], c.min_hits, c.min_score, c.max_context_chars)
                 if hits

@@ -32,6 +32,11 @@ class Chunk:
     def doc_key(self) -> str:
         return f"{self.doc_id}@{self.version}"
 
+    @property
+    def search_text(self) -> str:
+        """What is matched and embedded: the title helps ("AML thresholds") when the body does not repeat it."""
+        return f"{self.title}\n{self.text}"
+
 
 @dataclass(frozen=True)
 class Hit:

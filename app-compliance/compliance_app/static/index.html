@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compliance Assistant (demo)</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1 14-3.5-3.5 1.4-1.4L11 13.2l4.6-4.6 1.4 1.4L11 16Z" fill="currentColor"/></svg>
+        <div><h1>Compliance Assistant</h1><p>Finance Core &middot; demo</p></div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="true"><span class="ic">?</span>Ask</button>
+        <button role="tab" id="tab-approvals" aria-controls="panel-approvals" aria-selected="false"><span class="ic">&#10003;</span>Approvals <span id="approvals-count" class="count" hidden></span></button>
+        <button role="tab" id="tab-ops" aria-controls="panel-ops" aria-selected="false"><span class="ic">&#9636;</span>Ops</button>
+        <button role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false"><span class="ic">&#9776;</span>Audit log</button>
+        <button role="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="false"><span class="ic">&#9881;</span>Demo controls</button>
+      </nav>
+
+      <div class="people">
+        <h2>Signed in as</h2>
+        <p class="muted small">Pick a person. Each sees different things.</p>
+        <div id="people"></div>
+      </div>
+
+      <p class="note">Mock sign-in. A real app uses SSO and MFA. All documents are invented.</p>
+    </aside>
+
+    <main id="main">
+      <header class="bar">
+        <div id="me-line" class="me-line"></div>
+        <div class="badges">
+          <span id="model-badge" class="badge" title="The demo answers by quoting the documents. A real model plugs in by config."></span>
+          <span id="saver-badge" class="badge warn" hidden>&#9888; Saver mode</span>
+        </div>
+      </header>
+
+      <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask">
+        <h2 class="page-title">Ask a compliance question</h2>
+        <p class="lead">Answers come only from documents your role may read. Risky answers wait for a person to approve.</p>
+
+        <form id="ask-form" class="ask">
+          <label for="q" class="sr">Your question</label>
+          <textarea id="q" rows="2" maxlength="1500" placeholder="Type a question, or pick a scenario below" required></textarea>
+          <div class="row">
+            <button type="submit" class="primary" id="ask-btn">Ask</button>
+            <label class="check" id="critical-wrap" hidden><input type="checkbox" id="critical"> Mark as critical (demo)</label>
+            <span id="ask-note" class="muted" role="status"></span>
+          </div>
+        </form>
+
+        <div id="result" aria-live="polite"></div>
+
+        <h3 class="section">Try a scenario <span class="muted small">one click switches person and asks</span></h3>
+        <div id="examples" class="scenarios"></div>
+      </section>
+
+      <section id="panel-approvals" role="tabpanel" aria-labelledby="tab-approvals" hidden>
+        <div class="row between">
+          <h2 class="page-title">Answers waiting for a decision</h2>
+          <button id="approvals-refresh">Refresh</button>
+        </div>
+        <p class="lead">You can approve, rewrite, or reject. The requester sees nothing until you decide.</p>
+        <div id="approvals-list"></div>
+      </section>
+
+      <section id="panel-ops" role="tabpanel" aria-labelledby="tab-ops" hidden>
+        <div class="row between">
+          <h2 class="page-title">Operations</h2>
+          <button id="ops-refresh">Refresh</button>
+        </div>
+        <p class="lead">Every number here is read from the audit log.</p>
+        <div id="ops"></div>
+      </section>
+
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+        <div class="row between">
+          <h2 class="page-title">Audit log</h2>
+          <div class="row">
+            <span id="verify-result" role="status"></span>
+            <button id="verify-btn">Verify chain</button>
+            <button id="audit-refresh">Refresh</button>
+          </div>
+        </div>
+        <p class="lead">Each line holds the hash of the line before it. Changing any byte breaks the chain. Click a row for details.</p>
+        <div class="table-wrap"><table id="audit-table"></table></div>
+      </section>
+
+      <section id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" hidden>
+        <h2 class="page-title">Demo controls</h2>
+        <p class="lead">Change the budget and the clock to see the rules without waiting.</p>
+        <div class="card">
+          <label for="spend">Monthly budget used: <strong id="spend-label">0%</strong></label>
+          <input type="range" id="spend" min="0" max="100" value="0">
+          <p class="muted">Above 80% the app uses the cheap model (saver mode). At 100% only critical requests run.</p>
+        </div>
+        <div class="card">
+          <p>Move the clock to see the review deadline rules: 4 hour limit, then the backup reviewer, then overdue.</p>
+          <div class="row">
+            <button data-advance="1">+1 hour</button>
+            <button data-advance="4">+4 hours</button>
+            <button data-advance="8">+8 hours</button>
+            <button id="sweep-btn">Run deadline check</button>
+          </div>
+          <p id="demo-note" class="muted" role="status"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

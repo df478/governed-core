@@ -7,7 +7,9 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Sequence
 
-from core.types import Ctx
+from core.types import RISKS, Ctx
+
+END = "__end__"  # a step may set goto = END to finish the run
 
 
 @dataclass
@@ -88,8 +90,11 @@ class StepContext:
         services: dict[str, Any] | None = None,
         extra: dict[str, Any] | None = None,
         grants: list[Grant] | None = None,
+        render: Callable[[str, dict], str] | None = None,
     ):
         self.ctx = ctx
+        self._render = render
+        self.risk = ctx.request.risk if ctx.request.risk in RISKS else "high"  # unknown means riskiest
         self._llm = llm
         self._tools = tools
         self.events = events
@@ -104,6 +109,21 @@ class StepContext:
             return self.services[name]
         except KeyError:
             raise KeyError(f"service not configured in this pack: {name}") from None
+
+    def raise_risk(self, level: str) -> str:
+        """Risk can go up during a run, never down. The router uses the current level."""
+        if level not in RISKS:
+            raise ValueError(f"unknown risk level: {level!r}")
+        if RISKS.index(level) > RISKS.index(self.risk):
+            self.events.append({"event": "risk_raised", "from": self.risk, "to": level})
+            self.risk = level
+        return self.risk
+
+    def render(self, prompt_id: str, **variables: Any) -> str:
+        """Fill a prompt file without calling a model (for fixed messages). Recorded in the audit."""
+        if self._render is None:
+            raise RuntimeError("render is not available here")
+        return self._render(prompt_id, variables)
 
     def llm(self, prompt_id: str | None = None, **variables: Any) -> str:
         pid = prompt_id or (self.step.prompt if self.step else None)
@@ -171,9 +191,9 @@ def run(
         sctx.events.append(
             {"event": "state_change", "step": step.name, "keys": sorted(state.data), "has_output": state.output is not None}
         )
-        if state.goto and state.goto not in index:
+        if state.goto and state.goto != END and state.goto not in index:
             raise ValueError(f"step {step.name}: goto unknown step {state.goto!r}")
-        nxt = index[state.goto] if state.goto else i + 1
+        nxt = len(steps) if state.goto == END else index[state.goto] if state.goto else i + 1
         if state.needs_approval:
             sctx.events.append({"event": "pause", "step": step.name, "reason": state.needs_approval})
             pause = {"kind": "step", "step": step.name, "next_index": nxt, "tool": None, "args": None}
