@@ -71,6 +71,9 @@ class RagConfig:
     min_hits: int = 1
     min_score: float = 0.02
     min_coverage: float = 0.3
+    # Off by default. With a meaning embedder, a hit also passes when its cosine to the question
+    # reaches this value, even if it shares few words (another language, other wording).
+    min_similarity: float | None = None
     max_context_chars: int = 4000
 
     @classmethod
@@ -97,6 +100,10 @@ class RagConfig:
             raise RagConfigError("'min_hits' and 'min_score' must not be negative")
         if not 0 <= cfg.min_coverage <= 1:
             raise RagConfigError("'min_coverage' must be between 0 and 1")
+        if cfg.min_similarity is not None and not (
+            isinstance(cfg.min_similarity, (int, float)) and 0 < cfg.min_similarity <= 1
+        ):
+            raise RagConfigError("'min_similarity' must be between 0 (exclusive) and 1")
         return cfg
 
 
@@ -137,37 +144,82 @@ class Rag:
     ) -> Evidence | NoEvidence:
         """Find evidence this user may read. ``audit`` is ``ctx.extra`` of the step.
         ``top_k`` overrides the configured value for this call (a wider second try)."""
+        return self.search_many([query], access, include_old=include_old, audit=audit, top_k=top_k)
+
+    def search_many(
+        self,
+        queries: Sequence[str],
+        access: AccessContext,
+        *,
+        include_old: bool = False,
+        audit: dict | None = None,
+        top_k: int | None = None,
+    ) -> Evidence | NoEvidence:
+        """Like ``search``, for several wordings of one question (multi-query). The first one is
+        the user's own words. Every wording goes through the same access filter, and all the
+        rankings are merged with rank fusion. The re-ranker reads the first wording."""
+        queries = [q for q in dict.fromkeys(q.strip() for q in queries) if q]
+        if not queries:
+            raise ValueError("search needs at least one query")
         c = self.cfg
         if top_k is not None:
             c = dataclasses.replace(c, top_k=top_k, rerank_k=max(c.rerank_k, top_k))
-        qvec = self.embedder.embed([query])[0]
         flt = AccessFilter(access.role, self.policy)
-        bm, vec = self.store.search(query, qvec, flt, include_old, c.rerank_k)
-        ranked = rrf([[x.chunk_id for x, _ in bm], [x.chunk_id for x, _ in vec]], c.rrf_k)
-        by_id = {x.chunk_id: x for x, _ in bm + vec}
-        bm_rank = {x.chunk_id: i for i, (x, _) in enumerate(bm, 1)}
-        vec_rank = {x.chunk_id: i for i, (x, _) in enumerate(vec, 1)}
+        rankings: list[list[str]] = []
+        by_id: dict[str, Chunk] = {}
+        bm_rank: dict[str, int] = {}
+        vec_rank: dict[str, int] = {}
+        sim: dict[str, float] = {}
+        for qvec, q in zip(self.embedder.embed(queries), queries):
+            bm, vec = self.store.search(q, qvec, flt, include_old, c.rerank_k)
+            rankings += [[x.chunk_id for x, _ in bm], [x.chunk_id for x, _ in vec]]
+            for i, (x, _) in enumerate(bm, 1):
+                by_id[x.chunk_id] = x
+                bm_rank[x.chunk_id] = min(i, bm_rank.get(x.chunk_id, i))
+            for i, (x, s) in enumerate(vec, 1):
+                by_id[x.chunk_id] = x
+                vec_rank[x.chunk_id] = min(i, vec_rank.get(x.chunk_id, i))
+                sim[x.chunk_id] = max(s, sim.get(x.chunk_id, s))
+        # Each wording is fused on its own (keyword + vector). A chunk keeps its best wording's
+        # score, so the scale (and min_score) means the same as a single query; ties go to the
+        # chunk that more wordings found.
+        best: dict[str, float] = {}
+        total: dict[str, float] = {}
+        for j in range(0, len(rankings), 2):
+            for ident, s in rrf(rankings[j : j + 2], c.rrf_k):
+                best[ident] = max(s, best.get(ident, 0.0))
+                total[ident] = total.get(ident, 0.0) + s
+        ranked = sorted(best.items(), key=lambda kv: (-kv[1], -total[kv[0]], kv[0]))
         hits = [
-            Hit(by_id[i], s, bm_rank.get(i), vec_rank.get(i)) for i, s in ranked[: c.rerank_k]
+            Hit(by_id[i], s, bm_rank.get(i), vec_rank.get(i), sim.get(i)) for i, s in ranked[: c.rerank_k]
         ]
         if self.reranker and hits:
-            hits = list(self.reranker.rerank(query, hits))
+            hits = list(self.reranker.rerank(queries[0], hits))
         if hits:
-            # Drop hits that share too few of the question's words (a lone word like "year" is not evidence).
-            qtokens = set(tokenize(query))
-            hits = [h for h in hits if coverage(qtokens, h.chunk.search_text) >= c.min_coverage]
+            # Drop hits that share too few of the question's words (a lone word like "year" is not
+            # evidence), unless the meaning model says they are close enough (min_similarity).
+            qtokens = [set(tokenize(q)) for q in queries]
+
+            def strong(h: Hit) -> bool:
+                if max(coverage(t, h.chunk.search_text) for t in qtokens) >= c.min_coverage:
+                    return True
+                return c.min_similarity is not None and (h.similarity or 0.0) >= c.min_similarity
+
+            hits = [h for h in hits if strong(h)]
             result = (
-                assess(hits[: c.top_k], c.min_hits, c.min_score, c.max_context_chars)
+                assess(hits[: c.top_k], c.min_hits, c.min_score, c.max_context_chars, c.min_similarity)
                 if hits
                 else NoEvidence("weak")
             )
         else:
             result = NoEvidence("no_access_or_no_match")
         if audit is not None:
-            self._audit(audit, access, result, len(by_id))
+            self._audit(audit, access, result, len(by_id), len(queries))
         return result
 
-    def _audit(self, audit: dict, access: AccessContext, result: Evidence | NoEvidence, candidates: int) -> None:
+    def _audit(
+        self, audit: dict, access: AccessContext, result: Evidence | NoEvidence, candidates: int, queries: int = 1
+    ) -> None:
         audit["access"] = {"role": access.role, "attributes": dict(access.attributes)}
         docs = audit.setdefault("documents", [])
         if isinstance(result, Evidence):
@@ -181,6 +233,7 @@ class Rag:
                 "result": "evidence" if isinstance(result, Evidence) else "no_evidence",
                 "reason": getattr(result, "reason", ""),
                 "candidates": candidates,
+                "queries": queries,
                 "indexed_chunks": self.store.count(),
                 "conflict": bool(isinstance(result, Evidence) and result.conflict),
             }

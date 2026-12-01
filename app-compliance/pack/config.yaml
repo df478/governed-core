@@ -42,6 +42,11 @@ rag:
     compliance_officer: 2
     legal: 3
   access_levels: { public: 0, internal: 1, restricted: 2, confidential: 3 }
+cache:            # same question, same role, same documents -> reuse the answer, no model call
+  threshold: 0.95
+  ttl_hours: 24
+  max_entries: 500
+  embedder: rag
 hitl:
   store: memory
   sla_hours: 4
@@ -55,6 +60,7 @@ workflow:
   max_steps: 14   # a wider retry after a citation failure runs the middle steps twice
   steps:
     - { name: classify, fn: steps.classify_request }
+    - { name: cache_lookup, fn: steps.cache_lookup }
     - { name: retrieve, fn: steps.retrieve }
     - { name: assess_conflict, fn: steps.assess_conflict }
     - { name: generate, fn: steps.generate, prompt: answer.v2 }

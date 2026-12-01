@@ -91,6 +91,9 @@ class Governed:
         if queue is not None:  # the queue shares our clock and writes its events to our audit log
             queue.clock = clock
             queue.set_event_sink(self._write_event)
+        cache = pack.services.get("cache")
+        if cache is not None:  # time-to-live follows the same clock
+            cache.clock = clock
 
     # -- public ---------------------------------------------------------------
 

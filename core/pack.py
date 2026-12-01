@@ -164,6 +164,14 @@ def load_pack(path: str | Path) -> Pack:
         except RagConfigError as e:
             raise PackError(f"{w}: rag: {e}") from e
 
+    if "cache" in cfg:
+        from plugins.cache import CacheConfigError, build_cache  # optional plugin, loaded only when asked
+
+        try:
+            services["cache"] = build_cache(cfg["cache"], lambda dotted: resolve(root, dotted), services.get("rag"))
+        except CacheConfigError as e:
+            raise PackError(f"{w}: cache: {e}") from e
+
     if "hitl" in cfg:
         from plugins.hitl import HitlConfigError, build_hitl  # optional plugin, loaded only when asked
 

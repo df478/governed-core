@@ -147,5 +147,9 @@ Unknown role or unknown level means not readable (deny by default).
 | Score threshold only | Added `min_coverage` (0.3) and a small stop-word list + plural strip in the tokenizer | One shared word ("year") produced a false answer and a false conflict. English and Spanish stop-words only. |
 | BM25 over the whole index | BM25 statistics come only from the chunks the user may read | Counts from hidden text would leak through scores. Test: `test_filter_runs_before_scoring`. |
 | `rag.search(query, access)` | `rag.search(query, access, audit=ctx.extra)` | The step passes its audit dict. |
+| One wording per search | `rag.search_many(queries, ...)`; `search` calls it with one query | Multi-query. Each wording is fused on its own and a chunk keeps its best score, so `min_score` means the same. Dividing by the number of wordings dropped real hits under `min_score` (caught by `test_rewrites_find_what_the_user_words_miss`). |
+| Word coverage is the only gate | Optional `min_similarity`: a hit also passes on cosine alone, in the coverage filter and in `assess` | A vector-only hit has a fused score of 1/61 = 0.016, under `min_score`, so meaning matches were always "weak" (caught by `test_meaning_hit_passes_only_when_min_similarity_is_set`). Value 0.65 set by the app's release gates: 0.55 answered two "no evidence" cases. |
+| `Hit(chunk, score, bm25_rank, vector_rank)` | Plus `similarity` | Needed by `min_similarity`. |
+| Hash embedder only | `plugins.rag.st_models.MiniLMEmbedder` and `CrossEncoderReranker`, optional extra `[semantic]` | Local models, no key. The re-ranker reorders and keeps the fused scores. |
 
 Known limits: BM25 and cosine are computed per query over the readable chunks (fine for thousands, not millions). `HashEmbedder` matches words, not meaning. Conflict detection needs a `topic` tag. Replacing a document file that now fails to parse removes it from the index (report shows `removed` and `rejected`).

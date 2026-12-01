@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 APP_DIR = HERE.parent
 sys.path[:0] = [str(APP_DIR), str(APP_DIR.parent)]
 
+from compliance_app import llm_choice  # noqa: E402
 from core import Answer, Blocked, Governed, Pending, Request, load_pack  # noqa: E402
 from plugins.rag import Source, verify_citations  # noqa: E402
 from plugins.rag.ingest import parse_document  # noqa: E402
@@ -57,7 +58,9 @@ def run(golden: Path = HERE / "golden.yaml", pack_dir: Path = APP_DIR / "pack") 
     old = os.environ.get("COMPLIANCE_DATA_DIR")
     os.environ["COMPLIANCE_DATA_DIR"] = f"{tmp}/data"
     try:
-        gov = Governed(load_pack(pack_dir), audit_path=f"{tmp}/audit.jsonl", sleep=lambda s: None)
+        pack = load_pack(pack_dir)
+        llm_choice.apply_semantic(pack)  # COMPLIANCE_SEMANTIC=1 runs the same gates with meaning search
+        gov = Governed(pack, audit_path=f"{tmp}/audit.jsonl", sleep=lambda s: None)
     finally:
         if old is None:
             os.environ.pop("COMPLIANCE_DATA_DIR", None)
@@ -107,7 +110,10 @@ def run(golden: Path = HERE / "golden.yaml", pack_dir: Path = APP_DIR / "pack") 
 
         if c["status"] == "abstained":
             abstain_cases += 1
-            abstain_ok += int(got == "abstained" and result.model is None and rec["tokens_in"] == 0)
+            # "Never answer from memory": the answer prompt must not run. (Multi-query may spend
+            # tokens rewriting the question before the search finds nothing; that is not an answer.)
+            used = {p["name"] for p in rec.get("prompts", [])}
+            abstain_ok += int(got == "abstained" and "answer.v2" not in used and used <= {"multiquery.v1", "abstain.v1"})
         if c.get("normative") and isinstance(result, Answer) and result.data.get("sources"):
             body = result.text.split("\n\nSources:\n")[0]
             report = verify_citations(body, [Source(**s) for s in result.data["sources"]])

@@ -1,11 +1,15 @@
 """Workflow steps of the compliance assistant.
 
-Rules that hold in every step: the model is called only in `generate`; every value kept in
+Rules that hold in every step: the model is called only in `generate` and, when multi-query
+is on, once in `retrieve` to rewrite the question; every value kept in
 `state.data` is JSON-safe (a held run is saved and resumed); a step that holds a draft sets
 `goto = END` so a later resume does not run the rest of the flow again.
 """
+import hashlib
+import json
 from dataclasses import asdict
 
+from compliance_app import llm_choice
 from compliance_app.classify import classify
 from core.workflow import END, RunAbort, State, StepContext
 from core.types import Unavailable
@@ -70,11 +74,58 @@ def classify_request(state: State, ctx: StepContext) -> State:
     return state
 
 
+def _cache_ok(state: State, ctx: StepContext) -> bool:
+    """Only plain low-risk questions use the cache: no trigger, no person, no action."""
+    return "cache" in ctx.services and ctx.risk == "low" and not state.data["triggers"]
+
+
+def _docs_version(ctx: StepContext) -> str:
+    """Changes whenever any indexed document changes, so old cached answers stop matching."""
+    prints = sorted(ctx.service("rag").store.fingerprints().items())
+    return hashlib.sha256(json.dumps(prints).encode()).hexdigest()[:16]
+
+
+def cache_lookup(state: State, ctx: StepContext) -> State:
+    """Same question, same role, same documents: reuse the answer. It costs no model call.
+    The scope is the role because the role alone decides which documents a person may read."""
+    if not _cache_ok(state, ctx):
+        return state
+    hit = ctx.service("cache").lookup(state.data["input"], ctx.ctx.request.role, _docs_version(ctx))
+    ctx.extra["cache"] = {"hit": hit is not None, **({"similarity": round(hit.similarity, 4)} if hit else {})}
+    if hit is None:
+        return state
+    state.output = hit.value["text"]
+    state.data["result"] = {**hit.value["payload"], "cached": True, "cache_similarity": round(hit.similarity, 4)}
+    state.goto = END
+    return state
+
+
+def _wordings(state: State, ctx: StepContext) -> list[str]:
+    """The question, plus model rewrites when multi-query is on. Asked once per run."""
+    q = state.data["input"]
+    n = llm_choice.multi_query()
+    if n <= 0:
+        return [q]
+    if "alt_queries" not in state.data:
+        alts: list[str] = []
+        try:
+            raw = ctx.llm("multiquery.v1", question=q, n=n)
+            for line in raw.splitlines():
+                line = line.strip().lstrip("-*0123456789.) ").strip().strip('"')
+                if 3 <= len(line.split()) and len(line) <= 300 and line.lower() != q.lower():
+                    alts.append(line)
+        except RunAbort:
+            alts = []  # no rewrite: search with the user's words only
+        state.data["alt_queries"] = alts[:n]
+        ctx.extra["multi_query"] = state.data["alt_queries"]
+    return [q] + state.data["alt_queries"]
+
+
 def retrieve(state: State, ctx: StepContext) -> State:
     rag = ctx.service("rag")
     wider = state.data.get("attempt", 0) > 0  # second try after a citation failure
-    found = rag.search(
-        state.data["input"],
+    found = rag.search_many(
+        _wordings(state, ctx),
         AccessContext(role=ctx.ctx.request.role),
         audit=ctx.extra,
         top_k=rag.cfg.top_k + 3 if wider else None,
@@ -177,6 +228,11 @@ def decide(state: State, ctx: StepContext) -> State:
         return _hold(state, ctx, reason, final, payload)
     state.output = final
     state.data["result"] = payload
+    if _cache_ok(state, ctx) and not state.data.get("human") and not state.data.get("action_result"):
+        ctx.service("cache").store(
+            state.data["input"], ctx.ctx.request.role, _docs_version(ctx),
+            {"text": final, "payload": payload}, doc_ids=[s["doc_id"] for s in payload["sources"]],
+        )
     state.goto = END
     return state
 

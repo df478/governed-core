@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from compliance_app.classify import classify
+from compliance_app import llm_choice
 from compliance_app.demo_users import APPROVER_ROLES, AUDIT_ROLES, OPS_ROLES, USERS
 from compliance_app.ops import summarize
 from core import Governed, load_pack
@@ -69,27 +70,9 @@ def create_app(
     now = lambda: clock() + offset["seconds"]
 
     pack = load_pack(pack_dir or APP_DIR / "pack")
-    # Real model switch. COMPLIANCE_LLM=groq or hf. The key stays in the environment, never in a file.
-    LIVE = {  # name -> (label, base_url, key variable, small model, big model)
-        "groq": ("Groq (free tier)", "https://api.groq.com/openai/v1", "GROQ_API_KEY",
-                 "openai/gpt-oss-20b", "openai/gpt-oss-120b"),  # llama-3.1-8b-instant retired 2026-08-16
-        "hf": ("Hugging Face", "https://router.huggingface.co/v1", "HF_TOKEN",
-               "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"),
-    }
-    choice = os.environ.get("COMPLIANCE_LLM", "").lower()
-    model_label = "extractive demo model (no keys)"
-    if choice in LIVE and providers is None:
-        label, base_url, key_env, small, big = LIVE[choice]
-        small = os.environ.get("LLM_MODEL_SMALL", small)
-        big = os.environ.get("LLM_MODEL_BIG", big)
-        for name, model in (("claude-haiku", small), ("claude-sonnet", big)):
-            pack.providers[name] = {"type": "core.providers_http.OpenAICompatProvider", "model": model,
-                                    "base_url": base_url, "api_key_env": key_env}
-        model_label = f"live model: {label}"
-        if not os.environ.get(key_env):
-            model_label += f" (WARNING: {key_env} is not set)"
-    elif choice and choice not in LIVE:
-        raise SystemExit(f"COMPLIANCE_LLM must be one of: {', '.join(LIVE)} (got {choice!r})")
+    # Real model switch (COMPLIANCE_LLM=groq or hf). See compliance_app/llm_choice.py.
+    model_label = llm_choice.apply(pack) if providers is None else llm_choice.DEMO_LABEL
+    search_label = "meaning search (local MiniLM)" if llm_choice.apply_semantic(pack) else "word search"
 
     gov = Governed(
         pack,
@@ -159,7 +142,8 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "demo": demo, "model_mode": model_label, "pack": gov.pack.name}
+        return {"ok": True, "demo": demo, "model_mode": model_label, "search_mode": search_label, "pack": gov.pack.name,
+                "cache": gov.pack.services["cache"].stats.as_dict() if "cache" in gov.pack.services else None}
 
     @app.get("/api/users")
     def users() -> list[dict[str, str]]:
@@ -169,7 +153,7 @@ def create_app(
     def me(user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
         r = user["role"]
         return {**user, "can": {"approve": r in APPROVER_ROLES, "audit": r in AUDIT_ROLES, "ops": r in OPS_ROLES},
-                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": model_label}
+                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": model_label, "search_mode": search_label}
 
     @app.post("/api/ask")
     def ask(body: AskBody, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
@@ -258,7 +242,11 @@ def create_app(
     @app.get("/api/ops/summary")
     def ops_summary(user: dict[str, str] = Depends(need(OPS_ROLES))) -> dict[str, Any]:
         queue.sweep()
-        return summarize(gov.audit.read(), gov.ledger.monthly_usd, queue.stats()["tickets"])
+        out = summarize(gov.audit.read(), gov.ledger.monthly_usd, queue.stats()["tickets"])
+        cache = gov.pack.services.get("cache")
+        out["cache"] = {**cache.stats.as_dict(), "entries": cache.size()} if cache else None
+        out["search_mode"] = search_label
+        return out
 
     # -- demo controls (only with DEMO_MODE=1) ---------------------------------
 

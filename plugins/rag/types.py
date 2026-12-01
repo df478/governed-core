@@ -44,6 +44,7 @@ class Hit:
     score: float  # fused score
     bm25_rank: int | None = None
     vector_rank: int | None = None
+    similarity: float | None = None  # cosine to the question, when the vector search found it
 
 
 @dataclass(frozen=True)

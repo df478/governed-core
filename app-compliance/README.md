@@ -79,12 +79,54 @@ providers:
 
 Install `boto3`. This path is written but was **not run** against the real service.
 
+### Free real models (Groq or Hugging Face)
+
+No config edit. Set two variables in your terminal and start the server. The key stays in the terminal, never in a file.
+
+```powershell
+cd app-compliance
+$env:GROQ_API_KEY = "gsk_..."        # free key from https://console.groq.com/keys
+$env:COMPLIANCE_LLM = "groq"         # or "hf" with $env:HF_TOKEN
+..\.venv\Scripts\python -m compliance_app --demo
+```
+
+Models: `openai/gpt-oss-20b` for low risk, `openai/gpt-oss-120b` for medium and high (`LLM_MODEL_SMALL`, `LLM_MODEL_BIG` change them). The page badge shows which model answers.
+
+## Optional upgrades
+
+All are off in the keyless demo except the cache. Each one plugs into a part that already exists.
+
+| Upgrade | Turn it on | What it does |
+|---|---|---|
+| Answer cache | on by default (`cache:` in `pack/config.yaml`) | Same question, same role, same documents: the answer is reused, no model call, $0. Only low-risk answers that needed no person are kept. A changed document clears them. |
+| Meaning search | `$env:COMPLIANCE_SEMANTIC = "1"` | Local `paraphrase-multilingual-MiniLM-L12-v2` embeddings. Questions in Spanish find English policies. |
+| Re-ranker | comes with meaning search | Local `cross-encoder/ms-marco-MiniLM-L-6-v2` puts the best source first. |
+| Multi-query | on with a live model (`COMPLIANCE_MULTI_QUERY=0..5`, default 3) | The model rewrites the question in policy words before the search. Each rewrite goes through the same access filter. |
+| Judge scores | `evals/judge_evals.py` | Faithfulness, context precision and answer relevancy, judged by `openai/gpt-oss-120b` on Groq. |
+
+Meaning search needs the local models (about 560 MB download on first start, about 1 GB of memory):
+
+```powershell
+.\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python -m pip install -e ".[semantic]"
+```
+
+Its threshold (`min_similarity: 0.65`) was set by the release gates, not by eye: at 0.55 two "no evidence" cases got answered from a related but wrong document. `$env:COMPLIANCE_SEMANTIC = "1"; ..\.venv\Scripts\python evals\run_evals.py` runs the same gates with meaning search on.
+
+Judge scores (needs `GROQ_API_KEY`, about 3 judge calls per case, written to `evals/judge_report.json`):
+
+```powershell
+cd app-compliance
+..\.venv\Scripts\python evals\judge_evals.py           # all cases; add ids like g01 g02 to run a few
+```
+
 ## Demo to production
 
 | In the demo | In production (ADR section 16) |
 |---|---|
 | Mock user switcher | SSO and MFA |
-| In-memory search index and a word-matching embedder | Managed or approved vector store with HA, filters and backups, and an approved embedding model |
+| In-memory search index, word matching or local MiniLM | Managed or approved vector store with HA, filters and backups, and an approved embedding model |
+| In-memory answer cache | Shared cache (for example Redis) with the same per-role scope and document-version key |
 | JSONL audit file with a hash chain | Immutable store, central logs and alerts, redaction and retention rules |
 | Tickets and requests in memory | Durable store, notifications, rotas |
 | Rule-based risk words | Plus a classifier model, tested with attack cases |
@@ -95,7 +137,8 @@ Install `boto3`. This path is written but was **not run** against the real servi
 
 ## Known limits
 
-- Retrieval matches words, not meaning. A question with a different wording than the document may return "no evidence". Documents are in English; the risk words also understand Spanish.
+- By default, retrieval matches words. With meaning search on, questions in Spanish find English policies, but English synonyms ("a present from a customer") still score under the threshold; multi-query (live model) covers those. Documents are in English; the risk words also understand Spanish.
+- The re-ranker model is English only. It reorders hits and never adds or drops one.
 - A conflict between two sources always goes to a person (it raises the risk to medium).
 - The page was checked by the test suite and a live start, not by a person in a browser. Please open it and tell us what looks wrong.
 - Requests, tickets and the budget counter live in memory: restarting the server resets them. The audit file stays.

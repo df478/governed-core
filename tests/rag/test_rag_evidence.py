@@ -70,6 +70,16 @@ def test_uncited_claim_and_unused_source():
     assert r.uncited_sentences and r.uncited_sources == ("D1@1::0", "D2@1::0")
 
 
+def test_marker_after_the_period_counts_for_that_sentence():
+    """Real models write "...breach. [S1]". Found with Groq: every such answer was held as uncited."""
+    r = verify_citations("You have 24 hours to report a suspected breach. [S1]\nThen tell the officer in writing.[S1] [S2]", src(2))
+    assert r.ok and r.uncited_sources == ()
+    nbsp = verify_citations("Records are kept for 7\u202fyears after closing.\u202f[S1]", src(1))  # what Groq wrote
+    assert nbsp.ok
+    bad = verify_citations("You have 24 hours to report it. [S1] The officer then decides on any further steps.", src(1))
+    assert bad.uncited_sentences == ("The officer then decides on any further steps.",)
+
+
 def test_clean_answer_passes():
     r = verify_citations("Staff get twenty days of leave [S1].", src(1))
     assert r.ok and r.uncited_sources == ()

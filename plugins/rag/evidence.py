@@ -40,11 +40,16 @@ def find_conflict(hits: Sequence[Hit]) -> Conflict | None:
 
 
 def assess(
-    hits: Sequence[Hit], min_hits: int, min_score: float, max_context_chars: int
+    hits: Sequence[Hit], min_hits: int, min_score: float, max_context_chars: int, min_similarity: float | None = None
 ) -> Evidence | NoEvidence:
     if not hits:
         return NoEvidence("no_access_or_no_match")
-    strong = [h for h in hits if h.score >= min_score]
+    # A hit found only by the vector search has a fused score of about 1/(rrf_k+1), under the
+    # usual min_score. With a meaning model, a high cosine is strong evidence on its own.
+    strong = [
+        h for h in hits
+        if h.score >= min_score or (min_similarity is not None and (h.similarity or 0.0) >= min_similarity)
+    ]
     if len(strong) < max(1, min_hits):
         return NoEvidence("weak")
     context, sources = build_context(strong, max_context_chars)
@@ -72,7 +77,13 @@ def build_context(hits: Sequence[Hit], max_chars: int) -> tuple[str, list[Source
     return "\n".join(parts), sources
 
 
+# "...breach. [S1]" : the marker belongs to the sentence before it. Move it inside the period
+# before splitting, or the real sentence looks uncited (real models write it this way).
+_TRAILING_MARKERS = re.compile(r"([.!?])((?:[^\S\n]*\[S\d+\])+)")  # any space but a new line (models emit U+202F)
+
+
 def verify_citations(answer: str, sources: Sequence[Source]) -> CitationReport:
+    answer = _TRAILING_MARKERS.sub(lambda m: m.group(2) + m.group(1), answer)
     found = _MARKER.findall(answer)
     valid = {str(i) for i in range(1, len(sources) + 1)}
     unknown = tuple(dict.fromkeys(f"[S{n}]" for n in found if n not in valid))
