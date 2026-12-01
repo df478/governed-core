@@ -253,3 +253,16 @@ def test_changing_the_log_is_seen_by_verify(client, tmp_path):
     path.write_bytes(path.read_bytes().replace(b'"role":"operations"', b'"role":"operatiors"', 1))
     v = client.get("/api/audit/verify", headers=as_("diego")).json()
     assert v["ok"] is False and v["broken_at"] == 0
+
+
+def test_my_requests_lists_only_own_and_shows_the_decided_answer(client):
+    q = "Must I report a suspected breach to the regulator?"  # regulatory: always held
+    r = client.post("/api/ask", json={"text": q}, headers=as_("ana")).json()
+    assert r["status"] == "waiting_review"
+    mine = client.get("/api/my-requests", headers=as_("ana")).json()
+    assert [m["request_id"] for m in mine] == [r["request_id"]] and mine[0]["question"] == q
+    assert client.get("/api/my-requests", headers=as_("bruno")).json() == []  # never someone else's
+    tid = client.get("/api/approvals", headers=as_("diego")).json()[0]["ticket_id"]
+    client.post(f"/api/approvals/{tid}/decision", json={"action": "approve"}, headers=as_("diego"))
+    after = client.get("/api/my-requests", headers=as_("ana")).json()[0]
+    assert after["status"] != "waiting_review" and after["text"]

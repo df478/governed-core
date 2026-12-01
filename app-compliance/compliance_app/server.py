@@ -68,8 +68,31 @@ def create_app(
     offset = {"seconds": 0.0}  # demo: move the clock forward to show the SLA rules
     now = lambda: clock() + offset["seconds"]
 
+    pack = load_pack(pack_dir or APP_DIR / "pack")
+    # Real model switch. COMPLIANCE_LLM=groq or hf. The key stays in the environment, never in a file.
+    LIVE = {  # name -> (label, base_url, key variable, small model, big model)
+        "groq": ("Groq (free tier)", "https://api.groq.com/openai/v1", "GROQ_API_KEY",
+                 "openai/gpt-oss-20b", "openai/gpt-oss-120b"),  # llama-3.1-8b-instant retired 2026-08-16
+        "hf": ("Hugging Face", "https://router.huggingface.co/v1", "HF_TOKEN",
+               "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.3-70B-Instruct"),
+    }
+    choice = os.environ.get("COMPLIANCE_LLM", "").lower()
+    model_label = "extractive demo model (no keys)"
+    if choice in LIVE and providers is None:
+        label, base_url, key_env, small, big = LIVE[choice]
+        small = os.environ.get("LLM_MODEL_SMALL", small)
+        big = os.environ.get("LLM_MODEL_BIG", big)
+        for name, model in (("claude-haiku", small), ("claude-sonnet", big)):
+            pack.providers[name] = {"type": "core.providers_http.OpenAICompatProvider", "model": model,
+                                    "base_url": base_url, "api_key_env": key_env}
+        model_label = f"live model: {label}"
+        if not os.environ.get(key_env):
+            model_label += f" (WARNING: {key_env} is not set)"
+    elif choice and choice not in LIVE:
+        raise SystemExit(f"COMPLIANCE_LLM must be one of: {', '.join(LIVE)} (got {choice!r})")
+
     gov = Governed(
-        load_pack(pack_dir or APP_DIR / "pack"),
+        pack,
         audit_path=audit_path or Path(os.environ.get("AUDIT_PATH") or APP_DIR / "audit" / "compliance.jsonl"),
         providers=providers,
         clock=now,
@@ -136,7 +159,7 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "demo": demo, "model_mode": "extractive demo model (no keys)", "pack": gov.pack.name}
+        return {"ok": True, "demo": demo, "model_mode": model_label, "pack": gov.pack.name}
 
     @app.get("/api/users")
     def users() -> list[dict[str, str]]:
@@ -146,7 +169,7 @@ def create_app(
     def me(user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
         r = user["role"]
         return {**user, "can": {"approve": r in APPROVER_ROLES, "audit": r in AUDIT_ROLES, "ops": r in OPS_ROLES},
-                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": "extractive demo model (no keys)"}
+                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": model_label}
 
     @app.post("/api/ask")
     def ask(body: AskBody, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
@@ -158,8 +181,18 @@ def create_app(
                 tid = gov.queue_manual(req, result.request_id, "budget:manual", {"question": redact_pii(body.text)})
                 if tid:
                     result = Pending("budget:manual", result.request_id, ticket_id=tid)
-        requests[result.request_id] = {"user": user["id"], "result": result_to_dict(result)}
+        requests[result.request_id] = {"user": user["id"], "result": result_to_dict(result),
+                                       "question": redact_pii(body.text), "at": now()}
         return present(result)
+
+    @app.get("/api/my-requests")
+    def my_requests(user: dict[str, str] = Depends(current_user)) -> list[dict[str, Any]]:
+        """The signed-in user's own requests, newest first, with their current status."""
+        queue.sweep()
+        mine = [(rid, e) for rid, e in requests.items() if e["user"] == user["id"]]
+        mine.sort(key=lambda x: x[1].get("at", 0), reverse=True)
+        return [{**current_status(rid, e, user), "request_id": rid, "question": e.get("question", ""),
+                 "at": e.get("at")} for rid, e in mine[:20]]
 
     @app.get("/api/requests/{request_id}")
     def request_status(request_id: str, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
@@ -167,6 +200,9 @@ def create_app(
         if not entry or entry["user"] != user["id"]:
             raise HTTPException(404, "unknown request")  # same answer for "not yours" and "not there"
         queue.sweep()
+        return current_status(request_id, entry, user)
+
+    def current_status(request_id: str, entry: dict[str, Any], user: dict[str, str]) -> dict[str, Any]:
         result = result_from_dict(entry["result"])
         review_state = None
         for _ in range(5):  # follow a chain of holds

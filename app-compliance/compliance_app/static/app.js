@@ -190,6 +190,7 @@ function showTab(name) {
     t.setAttribute("aria-selected", on);
     $(`#${t.getAttribute("aria-controls")}`).hidden = !on;
   }
+  if (name === "ask") loadMine();
   if (name === "approvals") loadApprovals();
   if (name === "ops") loadOps();
   if (name === "audit") loadAudit();
@@ -265,12 +266,31 @@ $("#ask-form").addEventListener("submit", async (ev) => {
     $("#result").replaceChildren(resultCard(res));
     $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("#ask-note").textContent = "";
-    startPoll(res);
+    startPoll(res); loadMine();
     $("#saver-badge").hidden = res.mode !== "saver";
   } catch (e) {
     $("#ask-note").textContent = ""; toast(e.message);
   } finally { btn.disabled = false; }
 });
+
+// -- my requests -------------------------------------------------------------
+
+async function loadMine() {
+  const box = $("#mine");
+  try {
+    const list = await api("/api/my-requests");
+    if (!list.length) { box.replaceChildren(h("p", { class: "muted", text: "You have not asked anything yet." })); return; }
+    box.replaceChildren(...list.map((r) => {
+      const st = STATUS[r.status] || ["\u2022", r.status, "idle"];
+      return h("button", { type: "button", class: "mine-row", onclick: () => {
+        $("#result").replaceChildren(resultCard(r)); startPoll(r);
+        $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } }, chip(st), h("span", { class: "q", text: r.question }),
+        h("span", { class: "muted small", text: r.at ? new Date(r.at * 1000).toLocaleTimeString() : "" }));
+    }));
+  } catch (e) { box.replaceChildren(h("p", { class: "muted", text: e.message })); }
+}
+$("#mine-refresh").addEventListener("click", loadMine);
 
 // -- approvals ---------------------------------------------------------------
 
@@ -278,7 +298,7 @@ async function decide(ticket, body, buttons) {
   buttons.forEach((b) => (b.disabled = true));
   try {
     await api(`/api/approvals/${ticket.ticket_id}/decision`, { method: "POST", body });
-    toast("Decision saved. The requester can see the result now.");
+    toast(`Decision saved. Switch back to ${ticket.requester} and open "My requests" to see it.`);
   } catch (e) { toast(e.message); }
   loadApprovals(); refreshCount();
 }
