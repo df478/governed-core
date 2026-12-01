@@ -31,6 +31,7 @@ from core.types import (
     Request,
     Result,
     Unavailable,
+    meta_problem,
 )
 from core.workflow import Grant, RunAbort, State, StepContext, args_hash, run
 
@@ -121,7 +122,7 @@ class Governed:
             "v": SNAPSHOT_VERSION,
             "pack": self.pack.name,
             "request": {"user": request.user, "role": request.role, "text": text, "risk": request.risk,
-                        "critical": request.critical},
+                        "critical": request.critical, "meta": dict(request.meta)},
             "request_id": request_id,
             "holds": 1,
             "state": {"data": {"input": text}, "output": None},
@@ -167,6 +168,7 @@ class Governed:
             "user": request.user,
             "role": request.role,
             "input": text,
+            "meta": dict(request.meta) if meta_problem(request.meta) is None else {"invalid": True},
             "risk": request.risk,
             "risk_initial": request.risk,
             "steps": [],
@@ -205,6 +207,12 @@ class Governed:
     def _run(self, request: Request, rid: str, rec: dict) -> Result:
         ctx = Ctx(request, rid, self.pack.name)
 
+        problem = meta_problem(request.meta)
+        if problem:  # before guardrails: a label that could carry text is refused, not filtered
+            rec["steps"].append({"event": "bad_meta", "detail": problem})
+            rec["decision"] = "blocked"
+            return Blocked("bad_meta")
+
         text, reason, ev = run_checks(self.pack.checks_in, request.text, ctx, "input")
         rec["steps"] += ev
         if reason:
@@ -242,7 +250,14 @@ class Governed:
             rec["decision"] = "blocked"
             return Blocked("bad_decision")
 
-        request = Request(**snap["request"])
+        try:
+            request = Request(**snap["request"])
+        except TypeError:
+            request = None
+        if request is None or meta_problem(request.meta):
+            rec["steps"].append({"event": "stale_snapshot"})
+            rec["decision"] = "blocked"
+            return Blocked("stale_snapshot")
         if decision.action == "approve":  # a person's own text costs nothing, so only approve is checked
             verdict = self.ledger.check(request.user, request.critical, record=False)  # no rate-limit count
             if not verdict.allowed:
@@ -369,6 +384,7 @@ class Governed:
                 "text": text,  # after input redaction
                 "risk": rec["risk"],  # the level reached so far, so a resume keeps it
                 "critical": request.critical,
+                "meta": dict(request.meta),  # labels only (checked), so safe to keep
             },
             "request_id": rid,
             "holds": holds + 1,

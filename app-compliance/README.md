@@ -68,6 +68,22 @@ From the repository root:
 Thresholds met by the golden set: **0** leaks of unreadable documents, **100%** of high-risk answers held, citation coverage **1.00** (need 0.95), abstain correct **100%**.
 Cost: 500 users USD 508.47, 750 users USD 762.71, 1000 users USD 1016.94 per month (the ADR prints 762.70 for 750; the difference is rounding).
 
+### Judge scores (real model)
+
+Answers by Groq (`openai/gpt-oss-20b` and `openai/gpt-oss-120b`) with meaning search and multi-query on, judged by `openai/gpt-oss-120b` over the 11 golden cases that produce an answer or a held draft (33 judge calls). Raw results: `evals/judge_report.json`.
+
+| Kind | Cases | Faithfulness | Context precision | Answer relevancy |
+|---|---|---|---|---|
+| Answers sent to staff | 6 | 1.00 | 1.00 | 1.00 |
+| Drafts held for a person | 5 | 0.56 | 0.70 | 0.65 |
+| **All** | **11** | **0.80** | **0.86** | **0.84** |
+
+Every answer that reached staff was fully backed by its sources. The weak drafts were all held for a person by the rules (conflict, regulatory topic, exception), for example a regulatory question where the model replied "I cannot answer". The same run passed every rule-based gate above.
+
+Running against the real model also found two bugs the demo model could not show: Groq writes the source mark after the period (`...breach. [S1]`), sometimes after a narrow no-break space, and the citation check held those answers as uncited. Both are fixed and tested (`tests/rag/test_rag_evidence.py`).
+
+Scores from a model judge vary a little between runs. Rerun with `evals/judge_evals.py` (see "Optional upgrades").
+
 ## Use a real model
 
 The shipped providers are `ExtractiveProvider`, which answers by quoting the retrieved text. It needs no keys and cannot invent facts, but the answers read as excerpts. To use AWS Bedrock, in `pack/config.yaml` change a provider and give AWS credentials in your terminal (`aws sso login`):

@@ -1,10 +1,15 @@
 """Shared types. No domain words here."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from typing import Any, Union
+from typing import Any, Mapping, Union
 
 RISKS = ("low", "medium", "high")
+
+META_MAX_KEYS = 8
+META_MAX_VALUE = 64
+_META_KEY = re.compile(r"[a-z_]{1,32}")
 
 
 @dataclass(frozen=True)
@@ -14,6 +19,23 @@ class Request:
     text: str
     risk: str = "low"  # low | medium | high
     critical: bool = False
+    # Short labels the app attaches (for example a thread id). Steps read them; guardrails do not,
+    # so they must never carry user text. Checked by ``meta_problem`` before anything runs.
+    meta: Mapping[str, str] = field(default_factory=dict)
+
+
+def meta_problem(meta: Any) -> str | None:
+    """Why ``meta`` is not allowed, or None. Labels only: small keys, short string values."""
+    if not isinstance(meta, Mapping):
+        return "meta must be a mapping"
+    if len(meta) > META_MAX_KEYS:
+        return f"meta has more than {META_MAX_KEYS} keys"
+    for k, v in meta.items():
+        if not isinstance(k, str) or not _META_KEY.fullmatch(k):
+            return f"meta key {k!r} must match [a-z_]{{1,32}}"
+        if not isinstance(v, str) or len(v) > META_MAX_VALUE:
+            return f"meta value for {k!r} must be a string of at most {META_MAX_VALUE} characters"
+    return None
 
 
 @dataclass(frozen=True)

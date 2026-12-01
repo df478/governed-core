@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Copilot (demo)</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h2v-7H5v-1a7 7 0 0 1 14 0v1h-3v7h3v1h-6v2h6a2 2 0 0 0 2-2v-9a9 9 0 0 0-9-9Z" fill="currentColor"/></svg>
+        <div><h1>Support Copilot</h1><p>Finance Core IT &middot; demo</p></div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="true"><span class="ic">&#128172;</span>Chat</button>
+        <button role="tab" id="tab-mine" aria-controls="panel-mine" aria-selected="false"><span class="ic">&#127915;</span>My tickets</button>
+        <button role="tab" id="tab-queue" aria-controls="panel-queue" aria-selected="false"><span class="ic">&#9776;</span>Queue</button>
+        <button role="tab" id="tab-approvals" aria-controls="panel-approvals" aria-selected="false"><span class="ic">&#10003;</span>Approvals <span id="approvals-count" class="count" hidden></span></button>
+        <button role="tab" id="tab-ops" aria-controls="panel-ops" aria-selected="false"><span class="ic">&#9636;</span>Ops</button>
+        <button role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false"><span class="ic">&#128220;</span>Audit log</button>
+        <button role="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="false"><span class="ic">&#9881;</span>Demo controls</button>
+      </nav>
+
+      <div class="people">
+        <h2>Signed in as</h2>
+        <p class="muted small">Pick a person. Each sees different things.</p>
+        <div id="people"></div>
+      </div>
+
+      <p class="note">Mock sign-in. A real app uses SSO and MFA. All systems and procedures are invented.</p>
+    </aside>
+
+    <main id="main">
+      <header class="bar">
+        <div id="me-line" class="me-line"></div>
+        <div class="badges">
+          <span id="model-badge" class="badge"></span>
+          <span id="search-badge" class="badge"></span>
+        </div>
+      </header>
+
+      <section id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+        <div class="row between">
+          <h2 class="page-title">How can IT help?</h2>
+          <button id="new-chat">New conversation</button>
+        </div>
+        <p class="lead">Describe the problem in your own words. You get steps from IT procedures, or a ticket you can check before it is sent. Access and account changes wait for a support lead.</p>
+
+        <div id="chat" class="chat" aria-live="polite"></div>
+
+        <form id="chat-form" class="composer">
+          <label for="q" class="sr">Your message</label>
+          <textarea id="q" rows="2" maxlength="2000" placeholder="For example: my VPN keeps disconnecting" required></textarea>
+          <button type="submit" class="primary" id="send-btn">Send</button>
+        </form>
+        <p id="chat-note" class="muted small" role="status"></p>
+
+        <h3 class="section">Try a scenario <span class="muted small">one click switches person and sends</span></h3>
+        <div id="examples" class="scenarios"></div>
+      </section>
+
+      <section id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+        <div class="row between"><h2 class="page-title">My tickets</h2><button id="mine-refresh">Refresh</button></div>
+        <div id="mine"></div>
+      </section>
+
+      <section id="panel-queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="row between"><h2 class="page-title">Ticket queue</h2><button id="queue-refresh">Refresh</button></div>
+        <p class="lead">All open tickets, P1 first. A P1 older than 1 hour turns red.</p>
+        <div class="table-wrap"><table id="queue-table"></table></div>
+      </section>
+
+      <section id="panel-approvals" role="tabpanel" aria-labelledby="tab-approvals" hidden>
+        <div class="row between"><h2 class="page-title">Actions waiting for you</h2><button id="approvals-refresh">Refresh</button></div>
+        <p class="lead">Approving runs the exact action shown, once, as you. You cannot approve your own request.</p>
+        <div id="approvals-list"></div>
+      </section>
+
+      <section id="panel-ops" role="tabpanel" aria-labelledby="tab-ops" hidden>
+        <div class="row between"><h2 class="page-title">Operations</h2><button id="ops-refresh">Refresh</button></div>
+        <p class="lead">Numbers from the audit log and the ticket file.</p>
+        <div id="ops"></div>
+      </section>
+
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+        <div class="row between">
+          <h2 class="page-title">Audit log</h2>
+          <div class="row"><span id="verify-result" role="status"></span><button id="verify-btn">Verify chain</button><button id="audit-refresh">Refresh</button></div>
+        </div>
+        <p class="lead">One record per message. Each line holds the hash of the line before it. Click a row for details.</p>
+        <div class="table-wrap"><table id="audit-table"></table></div>
+      </section>
+
+      <section id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" hidden>
+        <h2 class="page-title">Demo controls</h2>
+        <p class="lead">Move the clock to see the rules without waiting: a lead has 2 hours, then the backup lead, then the action is overdue. A P1 ticket turns red after 1 hour.</p>
+        <div class="card">
+          <div class="row">
+            <button data-advance="1">+1 hour</button>
+            <button data-advance="2">+2 hours</button>
+            <button data-advance="4">+4 hours</button>
+          </div>
+          <p id="demo-note" class="muted" role="status"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

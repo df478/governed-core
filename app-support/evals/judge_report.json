@@ -1,0 +1,103 @@
+{
+  "answer_model": "groq",
+  "search": "words",
+  "judge_model": "openai/gpt-oss-120b",
+  "cases": 9,
+  "faithfulness": 0.787,
+  "context_precision": 0.8704,
+  "answer_relevancy": 0.6389,
+  "judge_calls": 27,
+  "judge_tokens": 15230,
+  "details": [
+    {
+      "id": "s01",
+      "kind": "steps",
+      "faithfulness": 1.0,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [],
+      "error": ""
+    },
+    {
+      "id": "s02",
+      "kind": "steps",
+      "faithfulness": 0.75,
+      "context_precision": 0.8333333333333333,
+      "answer_relevancy": 1.0,
+      "unsupported": [
+        "Complete the reset process and log in with your new password."
+      ],
+      "error": ""
+    },
+    {
+      "id": "s03",
+      "kind": "steps",
+      "faithfulness": 1.0,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [],
+      "error": ""
+    },
+    {
+      "id": "s04",
+      "kind": "steps",
+      "faithfulness": 1.0,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [],
+      "error": ""
+    },
+    {
+      "id": "s05",
+      "kind": "steps",
+      "faithfulness": 1.0,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [],
+      "error": ""
+    },
+    {
+      "id": "s06",
+      "kind": "steps",
+      "faithfulness": 1.0,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [],
+      "error": ""
+    },
+    {
+      "id": "s07",
+      "kind": "steps",
+      "faithfulness": 0.6666666666666666,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.25,
+      "unsupported": [
+        "Once approved, install the software from the company software center."
+      ],
+      "error": ""
+    },
+    {
+      "id": "s18",
+      "kind": "steps",
+      "faithfulness": 0.6666666666666666,
+      "context_precision": 1.0,
+      "answer_relevancy": 0.75,
+      "unsupported": [
+        "Locate the CRM service entry on the page."
+      ],
+      "error": ""
+    },
+    {
+      "id": "s19",
+      "kind": "held steps",
+      "faithfulness": 0.0,
+      "context_precision": 0.0,
+      "answer_relevancy": 0.0,
+      "unsupported": [
+        "The provided procedures don\u2019t cover break\u2011glass access to the production database.",
+        "Please open a support ticket for assistance."
+      ],
+      "error": ""
+    }
+  ]
+}

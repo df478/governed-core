@@ -56,7 +56,7 @@ A bad pack fails at startup with the file and key in the message.
 
 ## Status
 
-Core (6 controls), the RAG plugin and the human review plugin are built and tested. Planned plugins, each with its own spec: evals, observability.
+Core (6 controls) and four plugins (RAG, human review, answer cache, judge evals) are built and tested. Planned: observability.
 `BedrockProvider` is written but not tested against the real service.
 
 ## Built with Kiro
@@ -69,4 +69,22 @@ MIT License.
 
 | App | Folder | What it is |
 |---|---|---|
-| Compliance Assistant | `app-compliance/` | Web app: policy questions with sources, review queue, ops and audit views. See its README. |
+| Compliance Assistant | `app-compliance/` | Web app: policy questions with sources, review queue, ops and audit views. Port 8000. See its README. |
+| Internal Support Copilot | `app-support/` | Chat app: IT steps from procedures, ticket drafts, access changes approved by a support lead. Port 8001. See its README. |
+
+### What each pack changes
+
+Both apps run on the same core with no edits. Everything below lives in each app's folder.
+
+| | Compliance Assistant | Support Copilot |
+|---|---|---|
+| Documents | 10 invented policy files: two disagree, one is out of date | 11 invented IT procedure and runbook files |
+| Roles | 6 (operations to legal) | 4 (employee to IT admin) |
+| Workflow steps | 9: classify, cache, retrieve, conflict, generate, verify, action, decide, abstain | 11: classify, open ticket, cache, rewrite, retrieve, steps, verify, action, ticket draft, decide, no evidence |
+| Model output | Cited answer | Cited steps, or a ticket as JSON checked by a schema |
+| Memory | None (one question) | Thread of the last 6 turns, via `Request.meta` |
+| Tools | `open_doc_review`, `create_exception_request` (approval) | `create_ticket`, `grant_access` and `reset_account` (approval) |
+| Approver | Compliance officer, 4 h, then backup | Support lead, 2 h, then backup |
+| Release gates | Leaks, high risk held, citations, abstain | Leaks, actions held, citations, draft schema, priority |
+
+Shared plugins: `rag` (access-filtered hybrid search), `hitl` (review queue), `cache` (answer cache), `evals` (judge scores).

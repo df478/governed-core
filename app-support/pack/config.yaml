@@ -1,0 +1,71 @@
+name: support
+# Same two model names as app 1. The shipped providers are the extractive stand-in (no keys).
+# SUPPORT_LLM=groq or hf switches to a real model (see README).
+approved_models: [claude-haiku, claude-sonnet]
+routing: { low: claude-haiku, medium: claude-sonnet, high: claude-sonnet }
+fallback: [claude-haiku]
+timeout_s: 20
+retries: 1
+backoff_s: 0.2
+max_tokens: 700
+saver_max_tokens: 250
+providers:
+  claude-haiku: { type: plugins.rag.extractive.ExtractiveProvider, max_sentences: 3 }
+  claude-sonnet: { type: plugins.rag.extractive.ExtractiveProvider, max_sentences: 4 }
+prices: # USD per 1M tokens
+  claude-haiku: { in: 1.0, out: 5.0 }
+  claude-sonnet: { in: 3.0, out: 15.0 }
+budget:
+  monthly_usd: 1000
+  per_user_usd: 2
+  rate_per_min: 30
+  saver_threshold: 0.8
+guardrails:
+  max_length: 2000
+  input: [injection, pii, max_length]
+  output: [pii]
+tools:
+  create_ticket: { fn: tools.create_ticket, side_effect: false }   # a person opens a ticket for themselves
+  grant_access: { fn: tools.grant_access, side_effect: true }      # always waits for a support lead
+  reset_account: { fn: tools.reset_account, side_effect: true }    # always waits for a support lead
+rag:
+  docs: docs/
+  store: memory
+  embedder: hash
+  top_k: 4
+  min_coverage: 0.4
+  rerank_k: 20
+  levels:
+    employee: 1
+    support_agent: 2
+    support_lead: 2
+    it_admin: 3
+  access_levels: { public: 0, internal: 1, restricted: 2, confidential: 3 }
+cache:            # only plain how-to questions with no thread history (see steps.py)
+  threshold: 0.95
+  ttl_hours: 24
+  max_entries: 500
+  embedder: rag
+hitl:
+  store: memory
+  sla_hours: 2
+  backup_sla_hours: 2
+  approvers: [lucia]
+  backups: [marco]
+  max_holds: 3
+  routes:
+    tool: { approvers: [lucia], backups: [marco], sla_hours: 2 }
+workflow:
+  max_steps: 16   # a wider retry after a citation failure runs the middle steps twice
+  steps:
+    - { name: classify, fn: steps.classify_message }
+    - { name: open_ticket, fn: steps.open_ticket, allowed_tools: [create_ticket] }
+    - { name: cache_lookup, fn: steps.cache_lookup }
+    - { name: rewrite, fn: steps.rewrite }
+    - { name: retrieve, fn: steps.retrieve }
+    - { name: generate_steps, fn: steps.generate_steps, prompt: steps.v1 }
+    - { name: verify, fn: steps.verify }
+    - { name: propose_action, fn: steps.propose_action, allowed_tools: [grant_access, reset_account] }
+    - { name: draft_ticket, fn: steps.draft_ticket }
+    - { name: decide, fn: steps.decide }
+    - { name: no_evidence, fn: steps.no_evidence }

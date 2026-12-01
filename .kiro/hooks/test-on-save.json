@@ -23,6 +23,13 @@
       "timeout": 180
     },
     {
+      "name": "Run the support app tests when the app changes",
+      "trigger": "PostFileSave",
+      "matcher": "app-support[\\\\/].*\\.(py|yaml|md|js|html|css)$",
+      "action": { "type": "command", "command": "python -m pytest app-support/tests -q -x" },
+      "timeout": 180
+    },
+    {
       "name": "Run human review tests first when the hitl plugin changes",
       "trigger": "PostFileSave",
       "matcher": "plugins[\\\\/]hitl[\\\\/].*\\.py$",
