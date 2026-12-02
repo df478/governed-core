@@ -68,9 +68,15 @@ window.I18N_ES = {
     "Input checks": "Revisión de entrada", "Budget": "Presupuesto", "Answer cache": "Caché de respuestas", "Search": "Búsqueda", "Workflow": "Flujo",
     "Human review": "Revisión humana", "Output checks": "Revisión de salida", "Person decided": "Una persona decidió",
     "passed": "pasó", "passed with a change": "pasó con un cambio", "stopped here": "se detuvo aquí", "waiting for a person": "esperando a una persona", "not used": "no se usó",
+    // approvals strip, empty state, theme switch
+    "Action": "Acción", "Who asked": "Quién pidió", "Deadline": "Plazo", "Exact command that will run": "Comando exacto que se ejecutará",
+    "Steps to review": "Pasos para revisar", "Past its deadline": "Pasó su plazo", "High risk": "Riesgo alto", "Medium risk": "Riesgo medio", "Low risk": "Riesgo bajo",
+    "All clear — nothing waiting": "Todo en orden: nada pendiente",
+    "Switch to dark mode": "Cambiar a modo oscuro", "Switch to light mode": "Cambiar a modo claro",
   },
   patterns: [
     [/^As (\w+): (.*)$/s, "Como $1: $2"],
+    [/^Due in (\d+) h (\d+) min$/, "Vence en $1 h $2 min"],
     [/^Sources \((\d+)\)$/, "Fuentes ($1)"],
     [/^(\d+) min ago$/, "hace $1 min"], [/^([\d.]+) h ago$/, "hace $1 h"],
     [/^([\d.]+) h ago — late$/, "hace $1 h — atrasado"],

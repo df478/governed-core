@@ -280,17 +280,22 @@ function approvalCard(t) {
   const reject = h("button", { class: "danger", disabled: t.own, onclick: () => why.value.trim() ? decide(t, { action: "reject", reason: why.value }, [approve, reject]) : toast("Say why you reject it.") }, "Reject");
   const stateChip = { open: ["\u23F3", "Waiting for you", "info"], escalated: ["\u23F3", "Escalated to you as backup", "warn"], overdue: ["!", "Overdue", "bad"] }[t.state];
   const mins = Math.round((t.due_at - t.now) / 60);
+  const RISKCHIP = { high: ["\u25A0", "High risk", "bad"], medium: ["\u25B2", "Medium risk", "warn"], low: ["\u25CF", "Low risk", "ok"] };
   return h("article", { class: "card" },
-    h("div", { class: "row" }, chip(stateChip), v.risk ? chip(["\u25A0", `${v.risk} risk`, v.risk === "high" ? "bad" : "warn"]) : null,
-      (v.triggers || []).includes("third_party") ? chip(["!", "Someone else's account", "bad"]) : null,
-      h("span", { class: "muted small", text: `From ${t.requester} (${t.requester_role.replace(/_/g, " ")}) \u00B7 ${mins > 0 ? `due in ${Math.floor(mins / 60)} h ${mins % 60} min` : "past its deadline"}` })),
+    h("div", { class: "row" }, chip(stateChip),
+      (v.triggers || []).includes("third_party") ? chip(["!", "Someone else's account", "bad"]) : null),
+    h("div", { class: "triage" },  // the 3-second scan: what, who, risk, when
+      h("div", {}, h("span", { class: "k", text: "Action" }), h("span", { class: "v", text: v.draft || (t.kind === "tool" ? v.tool : "Steps to review") || "" })),
+      h("div", {}, h("span", { class: "k", text: "Who asked" }), h("span", { class: "v", text: `${t.requester} (${t.requester_role.replace(/_/g, " ")})` })),
+      h("div", {}, h("span", { class: "k", text: "Risk" }), v.risk ? chip(RISKCHIP[v.risk] || ["\u2022", v.risk, "idle"]) : h("span", { class: "v", text: "\u2013" })),
+      h("div", {}, h("span", { class: "k", text: "Deadline" }), h("span", { class: `due${mins > 0 ? "" : " late"}`, text: mins > 0 ? `Due in ${Math.floor(mins / 60)} h ${mins % 60} min` : "Past its deadline" }))),
+    v.tool ? [h("h3", { text: "Exact command that will run" }),
+      h("pre", { class: "cmd", text: `${v.tool}(${Object.entries(v.args || {}).map(([k, x]) => `${k}=${JSON.stringify(x)}`).join(", ")})` })]
+      : [h("h3", { text: "Draft" }), h("div", { class: "answer", text: v.draft || "" })],
     h("h3", { text: "They wrote" }), h("blockquote", { text: v.question || "" }),
-    h("h3", { text: t.kind === "tool" ? "Action that will run" : "Draft" }),
-    h("div", { class: "answer", text: v.draft || "" }),
-    v.tool ? h("pre", { text: `${v.tool}(${Object.entries(v.args || {}).map(([k, x]) => `${k}=${JSON.stringify(x)}`).join(", ")})` }) : null,
     sourcesBlock(v.sources),
     t.own ? h("p", { class: "muted", text: "This is your own request. Another lead must decide." }) : null,
-    h("div", { class: "decide" },
+    h("div", { class: "decide two" },
       h("div", { class: "opt" }, h("strong", { text: "Approve" }), h("p", { class: "muted small", text: "Runs exactly this, once, as you." }), approve),
       h("div", { class: "opt" }, h("strong", { text: "Reject" }), why, reject)));
 }
@@ -299,7 +304,7 @@ async function loadApprovals() {
   const box = $("#approvals-list");
   try {
     const list = await api("/api/approvals");
-    box.replaceChildren(...(list.length ? list.map(approvalCard) : [h("div", { class: "card empty" }, h("strong", { text: "Nothing is waiting for you." }),
+    box.replaceChildren(...(list.length ? list.map(approvalCard) : [h("div", { class: "card empty" }, h("strong", { text: "All clear \u2014 nothing waiting" }),
       h("p", { class: "muted", text: "As Ana, try \"Give me admin access on the production database\". It shows up here." }))]));
   } catch (e) { box.replaceChildren(h("p", { class: "muted", text: e.message })); }
 }

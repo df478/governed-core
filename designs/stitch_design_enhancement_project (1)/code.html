@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compliance Assistant — Ask</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sidebar': '#001B3C',
+        'on-sidebar': '#E6EEFA',
+        'sidebar-muted': '#98ACD1',
+        'sidebar-surface': '#0A274D',
+        'sidebar-active': '#143A6B',
+        'compliance-sidebar': '#072822',
+        'compliance-on-sidebar': '#E3F5F1',
+        'compliance-sidebar-muted': '#95C4BA',
+        'compliance-sidebar-surface': '#0E3931',
+        'compliance-sidebar-active': '#165045',
+        'compliance-primary': '#0D6E5C',
+        'compliance-on-primary': '#FFFFFF',
+        'compliance-container': '#D3F4EC',
+        'compliance-on-container': '#04382E',
+        'light-primary': '#004485',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B5CAD',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4B5F80',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E3FF',
+        'light-on-secondary-container': '#001B3C',
+        'light-tertiary': '#723200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBC9',
+        'light-on-tertiary-container': '#321200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#0E6238',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DFF4E8',
+        'light-on-success-container': '#073B20',
+        'light-warning': '#7A4B00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFF0D4',
+        'light-on-warning-container': '#422700',
+        'light-info': '#164A8A',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E2EDFC',
+        'light-on-info-container': '#0A2A54',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#191C21',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D8DAE1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FB',
+        'light-surface-container': '#EDEDF5',
+        'light-surface-container-high': '#E7E8EF',
+        'light-surface-container-highest': '#E1E2E9',
+        'light-on-surface': '#191C21',
+        'light-surface-variant': '#DEE2F0',
+        'light-on-surface-variant': '#424751',
+        'light-outline': '#727783',
+        'light-outline-variant': '#C2C6D3',
+        'light-inverse-surface': '#2E3036',
+        'light-inverse-on-surface': '#EFF0F8',
+        'light-inverse-primary': '#A8C8FF',
+        'dark-primary': '#A8C8FF',
+        'dark-on-primary': '#003061',
+        'dark-primary-container': '#0B5CAD',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B3C7ED',
+        'dark-on-secondary': '#1C314F',
+        'dark-secondary-container': '#334767',
+        'dark-on-secondary-container': '#D5E3FF',
+        'dark-tertiary': '#FFB68D',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#763300',
+        'dark-on-tertiary-container': '#FFDBC9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#6FDC9C',
+        'dark-on-success': '#00391D',
+        'dark-success-container': '#123823',
+        'dark-on-success-container': '#BFF3D1',
+        'dark-warning': '#FFC866',
+        'dark-on-warning': '#422700',
+        'dark-warning-container': '#3A280A',
+        'dark-on-warning-container': '#FFE4B3',
+        'dark-info': '#8DBCFF',
+        'dark-on-info': '#002F65',
+        'dark-info-container': '#152B47',
+        'dark-on-info-container': '#D5E3FF',
+        'dark-background': '#111319',
+        'dark-on-background': '#E1E2E9',
+        'dark-surface': '#111319',
+        'dark-surface-dim': '#111319',
+        'dark-surface-bright': '#37393F',
+        'dark-surface-container-lowest': '#0C0E13',
+        'dark-surface-container-low': '#191C21',
+        'dark-surface-container': '#1D2025',
+        'dark-surface-container-high': '#272A30',
+        'dark-surface-container-highest': '#32353A',
+        'dark-on-surface': '#E1E2E9',
+        'dark-surface-variant': '#424751',
+        'dark-on-surface-variant': '#C2C6D3',
+        'dark-outline': '#8C919D',
+        'dark-outline-variant': '#424751',
+        'dark-inverse-surface': '#E1E2E9',
+        'dark-inverse-on-surface': '#2E3036',
+        'dark-inverse-primary': '#115EAF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 md:grid-cols-[280px_1fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Navigation Rail (Deep Pine Teal for Compliance Assistant) -->
+    <aside class="bg-compliance-sidebar text-compliance-on-sidebar flex flex-col gap-lg p-md md:p-lg md:min-h-[1024px] md:sticky md:top-0" data-stitch-vh="md:min-h-[1024px]===md:min-h-screen">
+      <div class="flex items-center gap-sm px-xs">
+        <div class="w-10 h-10 rounded-md bg-compliance-sidebar-active flex items-center justify-center text-compliance-on-sidebar shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">policy</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-headline text-title-lg text-compliance-on-sidebar leading-tight" data-design-text-token="title-lg">Compliance Assistant</h1>
+          <p class="font-body text-body-sm text-compliance-sidebar-muted" data-design-text-token="body-sm">Bank Policy &amp; Risk · demo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Sections">
+        <div role="tablist" aria-orientation="vertical" class="flex md:flex-col gap-xs overflow-x-auto md:overflow-visible">
+          <button role="tab" aria-selected="true" type="button" class="flex items-center gap-sm px-md py-sm rounded bg-compliance-sidebar-active text-compliance-on-sidebar font-body text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">quiz</span>
+            <span>Ask</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="flex items-center gap-sm px-md py-sm rounded text-compliance-sidebar-muted hover:bg-compliance-sidebar-surface hover:text-compliance-on-sidebar font-body text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span>
+            <span>Approvals</span>
+            <span class="ml-auto px-sm py-xs rounded-full bg-light-error text-light-on-error font-mono text-mono-sm">2</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="flex items-center gap-sm px-md py-sm rounded text-compliance-sidebar-muted hover:bg-compliance-sidebar-surface hover:text-compliance-on-sidebar font-body text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">analytics</span>
+            <span>Ops</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="flex items-center gap-sm px-md py-sm rounded text-compliance-sidebar-muted hover:bg-compliance-sidebar-surface hover:text-compliance-on-sidebar font-body text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+            <span>Audit log</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="flex items-center gap-sm px-md py-sm rounded text-compliance-sidebar-muted hover:bg-compliance-sidebar-surface hover:text-compliance-on-sidebar font-body text-label-lg whitespace-nowrap">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+            <span>Demo controls</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="flex flex-col gap-sm pt-sm border-t border-compliance-sidebar-active">
+        <h2 class="font-body text-label-md uppercase tracking-wider text-compliance-sidebar-muted">Signed in as</h2>
+        <div class="flex flex-col gap-xs">
+          <button type="button" aria-pressed="true" class="flex items-center gap-sm text-left p-sm rounded bg-compliance-sidebar-active border border-compliance-sidebar-muted/40 text-compliance-on-sidebar">
+            <span class="w-8 h-8 rounded-full bg-compliance-container text-compliance-on-container font-headline text-label-lg flex items-center justify-center shrink-0">C</span>
+            <span><strong class="block font-body text-label-lg leading-tight">Clara</strong><span class="block font-body text-body-sm text-compliance-sidebar-muted leading-tight">Branch advisor</span></span>
+          </button>
+          <button type="button" aria-pressed="false" class="flex items-center gap-sm text-left p-sm rounded bg-compliance-sidebar-surface/60 hover:bg-compliance-sidebar-surface text-compliance-on-sidebar">
+            <span class="w-8 h-8 rounded-full bg-compliance-sidebar-active text-compliance-on-sidebar font-headline text-label-lg flex items-center justify-center shrink-0">M</span>
+            <span><strong class="block font-body text-label-lg leading-tight">Mateo</strong><span class="block font-body text-body-sm text-compliance-sidebar-muted leading-tight">Compliance officer</span></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-md md:px-xl py-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-sm flex-wrap">
+          <span class="font-body text-body-md"><strong>Clara</strong> is signed in as</span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-compliance-container text-compliance-on-container font-body text-label-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">account_balance</span>
+            branch advisor
+          </span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="inline-flex rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-xs gap-xs" role="group" aria-label="Language">
+            <button type="button" aria-pressed="true" class="px-sm py-xs rounded-sm bg-compliance-primary text-compliance-on-primary font-mono text-mono-sm">EN</button>
+            <button type="button" aria-pressed="false" class="px-sm py-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm">ES</button>
+          </div>
+          <button type="button" id="theme-toggle" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-4xl mx-auto px-md md:px-xl py-lg md:py-xl flex flex-col gap-xl">
+        <div class="flex flex-col gap-xs max-w-prose">
+          <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Ask a policy question</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Every answer cites the exact policy section. High-risk or exception requests wait for a compliance officer.
+          </p>
+        </div>
+
+        <!-- Question Input Box -->
+        <form class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-md shadow-sm flex flex-col gap-md">
+          <label for="policy-q" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Your question</label>
+          <textarea id="policy-q" rows="2" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-md py-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-compliance-primary" placeholder="For example: Can we accept a utility bill older than 90 days for KYC?">Can we accept a utility bill older than 90 days as proof of address for a retail KYC refresh?</textarea>
+          <div class="flex items-center justify-between gap-md">
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Searched across 14 approved bank policies</span>
+            <button type="submit" class="inline-flex items-center gap-sm px-md py-sm rounded bg-compliance-primary text-compliance-on-primary font-body text-label-lg hover:opacity-95 whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">send</span>
+              <span>Ask policy</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Answer Card: Strict Order (1. Status -> 2. Answer -> 3. Sources -> 4. Show the path) -->
+        <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-lg shadow-sm flex flex-col gap-md">
+          <!-- 1. Status -->
+          <header class="flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm flex-wrap">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-body text-label-md">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                <span>Done · Answered</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-label-md">
+                Low risk
+              </span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">gpt-4o-mini · $0.00051</span>
+          </header>
+
+          <!-- 2. Answer -->
+          <div class="flex flex-col gap-sm">
+            <p class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface leading-relaxed">
+              No. Utility bills used as proof of address must be issued within the <strong>last 90 calendar days</strong>. If a customer only has an older bill, request an alternative primary document such as a recent bank statement or municipal tax notice.
+            </p>
+          </div>
+
+          <!-- 3. Sources (Exact Quoted Policy) -->
+          <details open class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-sm">
+            <summary class="cursor-pointer font-body text-label-lg text-compliance-primary dark:text-dark-primary select-none">
+              Sources (1 exact policy quote)
+            </summary>
+            <div class="mt-sm p-md rounded bg-light-surface-container-low dark:bg-dark-surface-container border-l-2 border-compliance-primary flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm flex-wrap">
+                <strong class="font-body text-label-lg text-light-on-surface dark:text-dark-on-surface">KYC Customer Due Diligence Standard · Section 4.2</strong>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">POL-KYC-04 · v3.1</span>
+              </div>
+              <blockquote class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                &#34;4.2 Proof of Residential Address: Acceptable documents (electricity, water, gas, or fixed-line telecom bills) must bear an issue date no older than 90 calendar days prior to the verification date.&#34;
+              </blockquote>
+            </div>
+          </details>
+
+          <!-- 4. Show the path -->
+          <details class="border-t border-light-outline-variant dark:border-dark-outline-variant pt-sm">
+            <summary class="cursor-pointer font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-compliance-primary select-none">
+              Show the path (5 steps · 380 ms)
+            </summary>
+            <ol class="mt-sm grid grid-cols-2 sm:grid-cols-5 gap-sm">
+              <li class="p-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-light-success dark:text-dark-success">1. Checks</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Passed safety</span>
+              </li>
+              <li class="p-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-compliance-primary dark:text-dark-primary">2. Search</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1 policy match</span>
+              </li>
+              <li class="p-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-compliance-primary dark:text-dark-primary">3. Model</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">gpt-4o-mini</span>
+              </li>
+              <li class="p-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">4. Review</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Auto-cleared</span>
+              </li>
+              <li class="p-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-xs">
+                <span class="font-mono text-mono-sm text-light-success dark:text-dark-success">5. Log</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hash #4c91</span>
+              </li>
+            </ol>
+          </details>
+        </article>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+  </script>
+
+
+</body></html>

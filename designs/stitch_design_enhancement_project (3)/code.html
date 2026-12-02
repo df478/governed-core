@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empty State — Approvals &amp; Tickets</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sidebar': '#001B3C',
+        'on-sidebar': '#E6EEFA',
+        'sidebar-muted': '#98ACD1',
+        'sidebar-surface': '#0A274D',
+        'sidebar-active': '#143A6B',
+        'compliance-sidebar': '#072822',
+        'compliance-on-sidebar': '#E3F5F1',
+        'compliance-sidebar-muted': '#95C4BA',
+        'compliance-sidebar-surface': '#0E3931',
+        'compliance-sidebar-active': '#165045',
+        'compliance-primary': '#0D6E5C',
+        'compliance-on-primary': '#FFFFFF',
+        'compliance-container': '#D3F4EC',
+        'compliance-on-container': '#04382E',
+        'light-primary': '#004485',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B5CAD',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4B5F80',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D5E3FF',
+        'light-on-secondary-container': '#001B3C',
+        'light-tertiary': '#723200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBC9',
+        'light-on-tertiary-container': '#321200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#0E6238',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DFF4E8',
+        'light-on-success-container': '#073B20',
+        'light-warning': '#7A4B00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFF0D4',
+        'light-on-warning-container': '#422700',
+        'light-info': '#164A8A',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E2EDFC',
+        'light-on-info-container': '#0A2A54',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#191C21',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D8DAE1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FB',
+        'light-surface-container': '#EDEDF5',
+        'light-surface-container-high': '#E7E8EF',
+        'light-surface-container-highest': '#E1E2E9',
+        'light-on-surface': '#191C21',
+        'light-surface-variant': '#DEE2F0',
+        'light-on-surface-variant': '#424751',
+        'light-outline': '#727783',
+        'light-outline-variant': '#C2C6D3',
+        'light-inverse-surface': '#2E3036',
+        'light-inverse-on-surface': '#EFF0F8',
+        'light-inverse-primary': '#A8C8FF',
+        'dark-primary': '#A8C8FF',
+        'dark-on-primary': '#003061',
+        'dark-primary-container': '#0B5CAD',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B3C7ED',
+        'dark-on-secondary': '#1C314F',
+        'dark-secondary-container': '#334767',
+        'dark-on-secondary-container': '#D5E3FF',
+        'dark-tertiary': '#FFB68D',
+        'dark-on-tertiary': '#532200',
+        'dark-tertiary-container': '#763300',
+        'dark-on-tertiary-container': '#FFDBC9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#6FDC9C',
+        'dark-on-success': '#00391D',
+        'dark-success-container': '#123823',
+        'dark-on-success-container': '#BFF3D1',
+        'dark-warning': '#FFC866',
+        'dark-on-warning': '#422700',
+        'dark-warning-container': '#3A280A',
+        'dark-on-warning-container': '#FFE4B3',
+        'dark-info': '#8DBCFF',
+        'dark-on-info': '#002F65',
+        'dark-info-container': '#152B47',
+        'dark-on-info-container': '#D5E3FF',
+        'dark-background': '#111319',
+        'dark-on-background': '#E1E2E9',
+        'dark-surface': '#111319',
+        'dark-surface-dim': '#111319',
+        'dark-surface-bright': '#37393F',
+        'dark-surface-container-lowest': '#0C0E13',
+        'dark-surface-container-low': '#191C21',
+        'dark-surface-container': '#1D2025',
+        'dark-surface-container-high': '#272A30',
+        'dark-surface-container-highest': '#32353A',
+        'dark-on-surface': '#E1E2E9',
+        'dark-surface-variant': '#424751',
+        'dark-on-surface-variant': '#C2C6D3',
+        'dark-outline': '#8C919D',
+        'dark-outline-variant': '#424751',
+        'dark-inverse-surface': '#E1E2E9',
+        'dark-inverse-on-surface': '#2E3036',
+        'dark-inverse-primary': '#115EAF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 md:grid-cols-[280px_1fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="bg-sidebar text-on-sidebar flex flex-col gap-lg p-md md:p-lg md:min-h-[1024px]" data-stitch-vh="md:min-h-[1024px]===md:min-h-screen">
+      <div class="flex items-center gap-sm px-xs">
+        <div class="w-10 h-10 rounded-md bg-sidebar-active flex items-center justify-center text-on-sidebar shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">headset_mic</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-title-lg text-on-sidebar leading-tight">Support Copilot</h1>
+          <p class="font-body text-body-sm text-sidebar-muted">Finance Core IT · demo</p>
+        </div>
+      </div>
+
+      <nav aria-label="Sections">
+        <div role="tablist" aria-orientation="vertical" class="flex md:flex-col gap-xs">
+          <button role="tab" aria-selected="false" type="button" class="flex items-center gap-sm px-md py-sm rounded text-sidebar-muted font-body text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat_bubble</span>
+            <span>Chat</span>
+          </button>
+          <button role="tab" aria-selected="true" type="button" class="flex items-center gap-sm px-md py-sm rounded bg-sidebar-active text-on-sidebar font-body text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span>
+            <span>Approvals</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="flex-1 w-full max-w-4xl mx-auto px-md md:px-xl py-xl flex flex-col items-center justify-center">
+      <!-- Empty State Card with Subtle Halloween Ghost -->
+      <div class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-xl shadow-sm flex flex-col items-center text-center gap-md">
+        <!-- Light, playful Halloween ghost SVG -->
+        <div class="w-20 h-20 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-primary" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 10C20.954 10 12 18.954 12 30V50L18.5 45.5L25 50L32 45.5L39 50L45.5 45.5L52 50V30C52 18.954 43.046 10 32 10Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path>
+            <circle cx="26" cy="28" r="2.5" fill="currentColor"></circle>
+            <circle cx="38" cy="28" r="2.5" fill="currentColor"></circle>
+            <path d="M28 35C29.5 36.5 34.5 36.5 36 35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface">All clear — nothing waiting</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            No access or policy approvals are pending right now. Try the Access request scenario as Ana to see one appear here.
+          </p>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+          <span>Try a scenario in Chat</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

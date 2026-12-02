@@ -28,9 +28,26 @@ def test_every_script_a_page_loads_exists(d):
 
 
 def test_shared_scripts_are_the_same_in_every_app():
-    for name in ("trace.js", "i18n.js"):
-        copies = {(d / name).read_text(encoding="utf-8") for d in STATIC if (d / name).exists()}
+    for name in ("trace.js", "i18n.js", "theme.js", "style.css", "fonts/instrument-sans.woff2"):
+        copies = {(d / name).read_bytes() for d in STATIC}
         assert len(copies) == 1, f"{name} copies differ: copy plugins/web/static/{name} into each app"
+
+
+@pytest.mark.parametrize("d", STATIC, ids=lambda d: d.parent.name)
+def test_pages_make_no_outside_requests(d):
+    """Fonts and scripts are local: the demo works offline and sends nothing to a third party."""
+    for f in [d / "index.html", d / "style.css", *d.glob("*.js")]:
+        text = f.read_text(encoding="utf-8")
+        assert not re.search(r"""(src|href)=["']https?://|url\(["']?https?://|@import""", text), f.name
+    for font in re.findall(r'url\("(fonts/[^"]+)"\)', (d / "style.css").read_text(encoding="utf-8")):
+        assert (d / font).exists(), font
+
+
+def test_each_app_has_its_own_accent():
+    assert 'data-app="compliance"' in (STATIC[0] / "index.html").read_text(encoding="utf-8")
+    assert 'data-app="support"' in (STATIC[1] / "index.html").read_text(encoding="utf-8")
+    css = (STATIC[2] / "style.css").read_text(encoding="utf-8")
+    assert 'body[data-app="compliance"]' in css
 
 
 def load_dict(path: Path) -> dict:

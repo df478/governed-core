@@ -316,10 +316,14 @@ function approvalCard(t) {
   const correct = h("button", { disabled: isTool, onclick: () => text.value.trim() ? decide(t, { action: "correct", text: text.value }, [approve, correct, reject]) : toast("Write the corrected answer first.") }, "Send corrected answer");
   const reject = h("button", { class: "danger", onclick: () => why.value.trim() ? decide(t, { action: "reject", reason: why.value }, [approve, correct, reject]) : toast("Say why you reject it.") }, "Reject");
   const stateChip = { open: ["\u23F3", "With the first reviewer", "info"], escalated: ["\u23F3", "Escalated to you as backup", "warn"], overdue: ["!", "Overdue", "bad"] }[t.state];
+  const mins = Math.round((t.due_at - t.now) / 60);
   return h("article", { class: "card" },
-    h("div", { class: "row" }, chip(stateChip), v.risk ? chip(RISK[v.risk]) : null,
-      h("span", { class: "muted", text: `From ${t.requester} (${t.requester_role.replace("_", " ")}) \u00B7 ${dueText({ due_at: t.due_at, now: t.now, with_backup: t.state !== "open" })}` })),
-    h("p", { text: reasonText(t.reason) }),
+    h("div", { class: "row" }, chip(stateChip), h("span", { class: "muted small", text: reasonText(t.reason) })),
+    h("div", { class: "triage" },  // the 3-second scan: what, who, risk, when
+      h("div", {}, h("span", { class: "k", text: "Held because" }), h("span", { class: "v", text: isTool ? "Proposed action" : t.reason.startsWith("conflict") ? "Sources disagree" : "Answer needs review" })),
+      h("div", {}, h("span", { class: "k", text: "Who asked" }), h("span", { class: "v", text: `${t.requester} (${t.requester_role.replace(/_/g, " ")})` })),
+      h("div", {}, h("span", { class: "k", text: "Risk" }), v.risk ? chip(RISK[v.risk]) : h("span", { class: "v", text: "\u2013" })),
+      h("div", {}, h("span", { class: "k", text: "Deadline" }), h("span", { class: `due${mins > 0 ? "" : " late"}`, text: mins > 0 ? `Due in ${Math.floor(mins / 60)} h ${mins % 60} min` : "Past its deadline" }))),
     h("h3", { text: "Question" }), h("blockquote", { text: v.question || "" }),
     v.draft ? [h("h3", { text: isTool ? "Proposed action" : "Draft answer" }), h("div", { class: "answer", text: v.draft })] : null,
     isTool ? h("p", { class: "muted", text: "Approving runs this action once, as you. A different action needs a new approval." }) : null,
@@ -335,7 +339,7 @@ async function loadApprovals() {
   const box = $("#approvals-list");
   try {
     const list = await api("/api/approvals");
-    box.replaceChildren(...(list.length ? list.map(approvalCard) : [h("div", { class: "card empty" }, h("strong", { text: "Nothing is waiting for you." }), h("p", { class: "muted", text: "Ask a risky question as Ana (for example, \"Must I report a suspected breach to the regulator?\"). It will show up here." }))]));
+    box.replaceChildren(...(list.length ? list.map(approvalCard) : [h("div", { class: "card empty" }, h("strong", { text: "All clear \u2014 nothing waiting" }), h("p", { class: "muted", text: "Ask a risky question as Ana (for example, \"Must I report a suspected breach to the regulator?\"). It will show up here." }))]));
   } catch (e) { box.replaceChildren(h("p", { class: "muted", text: e.message })); }
 }
 $("#approvals-refresh").addEventListener("click", loadApprovals);

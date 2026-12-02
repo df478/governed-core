@@ -20,7 +20,7 @@ dev = ["pytest>=8", "hypothesis>=6", "httpx>=0.27"]
 include = ["compliance_app*"]
 
 [tool.setuptools.package-data]
-compliance_app = ["static/*"]
+compliance_app = ["static/*", "static/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

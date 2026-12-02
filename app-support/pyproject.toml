@@ -20,7 +20,7 @@ dev = ["pytest>=8", "hypothesis>=6", "httpx>=0.27"]
 include = ["support_app*"]
 
 [tool.setuptools.package-data]
-support_app = ["static/*"]
+support_app = ["static/*", "static/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
