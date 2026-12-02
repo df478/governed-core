@@ -23,6 +23,113 @@ print(gov.handle(Request(user="ana", role="staff", text="What are the opening ho
 print(gov.audit.verify())   # hash chain check
 ```
 
+## Run the two apps
+
+Install once, from the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python -m pip install -e "app-compliance[dev]" -e "app-support[dev]"
+```
+
+Then start each app in its own terminal:
+
+```powershell
+cd app-compliance; ..\.venv\Scripts\python -m compliance_app --demo    # http://127.0.0.1:8000
+```
+```powershell
+cd app-support;    ..\.venv\Scripts\python -m support_app --demo       # http://127.0.0.1:8001
+```
+
+With no key, both apps use a built-in **demo model** that answers by quoting the documents. Everything else
+(roles, search, review, audit) is real. For a real AI model, add a free Groq key below.
+
+## Use a real model with Groq (free)
+
+[Groq](https://groq.com) runs open models with a free tier. You need a free account and an API key. No card is needed.
+
+### 1. Create the key
+
+1. Open [console.groq.com](https://console.groq.com) and sign in (Google, GitHub or email).
+2. Go to [console.groq.com/keys](https://console.groq.com/keys).
+3. Click **Create API Key**, give it a name (for example `governed-core`), and click **Submit**.
+4. **Copy the key now.** It starts with `gsk_` and Groq shows it only once. If you lose it, delete it and make a new one.
+
+### 2. Give the key to the app
+
+The key is read from an environment variable in the terminal that starts the app. **Never put it in a file in this
+repository** (a hook scans every save for keys, but do not rely on it).
+
+**Windows PowerShell:**
+
+```powershell
+cd app-compliance
+$env:GROQ_API_KEY = "gsk_..."        # your key
+$env:COMPLIANCE_LLM = "groq"
+..\.venv\Scripts\python -m compliance_app --demo
+```
+
+```powershell
+cd app-support
+$env:GROQ_API_KEY = "gsk_..."
+$env:SUPPORT_LLM = "groq"
+..\.venv\Scripts\python -m support_app --demo
+```
+
+**macOS / Linux / Git Bash:**
+
+```bash
+cd app-compliance
+export GROQ_API_KEY="gsk_..."
+export COMPLIANCE_LLM=groq
+../.venv/Scripts/python -m compliance_app --demo      # on macOS/Linux: ../.venv/bin/python
+```
+
+The variables last only for that terminal window. Close it and they are gone.
+
+### 3. Check it works
+
+The badge at the top right of the page changes from **extractive demo model (no keys)** to
+**live model: Groq (free tier)**. If it says **WARNING: GROQ_API_KEY is not set**, the key was set in another terminal.
+
+| App | Small model (low risk) | Large model (medium and high risk) |
+|---|---|---|
+| Both | `openai/gpt-oss-20b` | `openai/gpt-oss-120b` |
+
+To try other Groq models: `$env:LLM_MODEL_SMALL = "..."` and `$env:LLM_MODEL_BIG = "..."` (see [console.groq.com/docs/models](https://console.groq.com/docs/models)).
+
+### 4. Optional extras with a real model
+
+| Turn on | Command (same terminal) | What it does |
+|---|---|---|
+| Meaning search | `$env:COMPLIANCE_SEMANTIC = "1"` or `$env:SUPPORT_SEMANTIC = "1"` | Local MiniLM search; questions in Spanish find English documents. Install first: `.\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu` then `.\.venv\Scripts\python -m pip install -e ".[semantic]"` (about 560 MB the first time) |
+| Multi-query | on by default with Groq (`COMPLIANCE_MULTI_QUERY` / `SUPPORT_MULTI_QUERY` = 0 to 5) | The model rewrites the question before the search |
+| Judge scores | `..\.venv\Scripts\python evals\judge_evals.py` inside an app folder | Faithfulness, context precision and answer relevancy, judged by `openai/gpt-oss-120b` |
+| Release gates with Groq | `..\.venv\Scripts\python evals\run_evals.py` with the variables set | The same safety gates, with real answers |
+
+### If something goes wrong
+
+The page shows **Service unavailable**. The reason is in the last audit line:
+
+```powershell
+Get-Content audit\compliance.jsonl -Tail 1 | Select-String -Pattern 'HTTP \d+[^"]*'     # in app-compliance
+Get-Content audit\support.jsonl -Tail 1 | Select-String -Pattern 'HTTP \d+[^"]*'        # in app-support
+```
+
+| Error | Meaning | Fix |
+|---|---|---|
+| `HTTP 401` | The key is wrong or deleted | Make a new key; set `GROQ_API_KEY` again |
+| `HTTP 404` | Groq retired that model | Set `LLM_MODEL_SMALL` / `LLM_MODEL_BIG` to a current model |
+| `HTTP 429` | Free-tier limit (requests per minute) | Wait a minute; the evals already pause between cases |
+| `... is not set` | No key in this terminal | Set `GROQ_API_KEY` in the same window that starts the app |
+
+**Safety:** if a key is ever shown on screen, pasted in a chat or committed, delete it at
+[console.groq.com/keys](https://console.groq.com/keys) and make a new one. The demo documents are invented, so
+sending them to Groq is fine; a real company should use an approved model.
+
+Hugging Face works the same way: `$env:HF_TOKEN = "hf_..."` and `COMPLIANCE_LLM` / `SUPPORT_LLM` = `hf`.
+
 ## The six controls
 
 | Control | Does |
