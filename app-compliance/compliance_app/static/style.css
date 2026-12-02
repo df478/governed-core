@@ -302,6 +302,38 @@ tr.late td { background: var(--bad-bg); color: var(--bad-ink); }
 .trace-box summary:hover { color: var(--brand); }
 .trace-run { margin: var(--s-md) 0 0; }
 .trace-head { margin-bottom: var(--s-sm); font-size: .875rem; }
+/* timeline above the tiles: the fill runs to the last stage that ran; dots pop in as it passes */
+.trace-line { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: start; margin: var(--s-sm) 0 var(--s-xs);
+  --end: var(--ok); }
+.trace-line.end-warn { --end: var(--warn); } .trace-line.end-stop { --end: var(--bad); } .trace-line.end-wait { --end: var(--info); }
+.trace-track { position: absolute; top: 13px; left: calc(50% / var(--n)); right: calc(50% / var(--n)); height: 4px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.trace-fill { display: block; height: 100%; width: var(--pct); border-radius: 99px; transform-origin: left center; overflow: hidden;
+  background: linear-gradient(90deg, var(--ok), var(--end)); }
+.trace-run.play .trace-fill { animation: trace-grow 900ms cubic-bezier(.4, 0, .2, 1) both; }
+.trace-line.end-wait .trace-fill::after { content: ""; display: block; height: 100%; width: 40%; margin-left: auto;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: trace-shine 1.8s 900ms ease-in-out infinite; }
+.trace-tick { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--s-xs); min-width: 0; }
+.trace-pin { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 .75rem/1 var(--font-body);
+  background: var(--panel); color: var(--faint); border: 2px solid var(--line); box-shadow: var(--shadow-sm); }
+.trace-tick.ok .trace-pin { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.trace-tick.warn .trace-pin { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
+.trace-tick.stop .trace-pin { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.trace-tick.wait .trace-pin { border-color: var(--info); color: var(--info); background: var(--info-bg); }
+.trace-tick.skip .trace-pin { border-style: dashed; opacity: .6; }
+.trace-run.play .trace-pin { animation: trace-pop 380ms cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d); }
+.trace-run.play .trace-tick.wait .trace-pin { animation: trace-pop 380ms cubic-bezier(.34, 1.56, .64, 1) var(--d) both, trace-pulse 1.8s calc(var(--d) + 400ms) ease-out infinite; }
+.trace-run.play .trace-tick.stop .trace-pin { animation: trace-pop 380ms cubic-bezier(.34, 1.56, .64, 1) var(--d) both, trace-shake 420ms calc(var(--d) + 380ms) ease-in-out 1; }
+.trace-tick-label { font-size: .6875rem; line-height: 1.2; color: var(--muted); text-align: center; overflow-wrap: anywhere; padding: 0 2px; }
+.trace-run.play .trace-tick-label { animation: enter 300ms ease-out both; animation-delay: calc(var(--d) + 120ms); }
+.trace-ends { display: flex; justify-content: space-between; font: 500 .6875rem/1 var(--font-mono); color: var(--faint); margin: 2px 0 var(--s-md); }
+@keyframes trace-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes trace-pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes trace-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--info) 55%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes trace-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes trace-shine { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.trace-run.play .trace-stage { animation-delay: calc(var(--i) * 40ms + 300ms); }
+@media (max-width: 640px) { .trace-tick-label { display: none; } .trace-pin { width: 24px; height: 24px; font-size: .625rem; } .trace-track { top: 10px; } }
+
 .trace { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-sm); counter-reset: stage; }
 .trace-stage { counter-increment: stage; display: flex; flex-direction: column; gap: var(--s-xs); padding: var(--s-sm) var(--s-md); border-radius: var(--r);
   background: var(--panel-2); border-top: 3px solid var(--line); animation: enter var(--t-enter) both; animation-delay: calc(var(--i) * 40ms); min-width: 0; }
