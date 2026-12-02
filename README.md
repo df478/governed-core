@@ -83,7 +83,7 @@ apps' own routes, so an agent gets exactly the rules a person on the page gets. 
 
 ## Built with Kiro
 
-Everything is in `.kiro/`:
+The full write-up is in [KIRO.md](KIRO.md). Everything is in `.kiro/`:
 
 | Part | What it does |
 |---|---|
