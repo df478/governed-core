@@ -1,0 +1,82 @@
+"use strict";
+/* Spanish words for the Support Copilot page. Answers, procedures and what people typed stay as written. */
+window.I18N_ES = {
+  title: "Copiloto de Soporte (demo)",
+  exact: {
+    // frame
+    "Skip to content": "Ir al contenido", "Support Copilot": "Copiloto de Soporte", "Finance Core IT · demo": "TI de Finance Core · demo",
+    "Chat": "Chat", "My tickets": "Mis tickets", "Queue": "Cola", "Approvals": "Aprobaciones", "Ops": "Operación", "Audit log": "Registro de auditoría",
+    "Demo controls": "Controles de demo", "Signed in as": "Sesión iniciada como", "Pick a person. Each sees different things.": "Elige una persona. Cada una ve cosas distintas.",
+    "Mock sign-in. A real app uses SSO and MFA. All systems and procedures are invented.": "Inicio de sesión simulado. Una app real usa SSO y MFA. Todos los sistemas y procedimientos son inventados.",
+    "is signed in as": "inició sesión como", "extractive demo model (no keys)": "modelo extractivo de demo (sin claves)",
+    "word search": "búsqueda por palabras", "meaning search (local MiniLM)": "búsqueda por significado (MiniLM local)",
+    "Chats and opens own tickets.": "Chatea y abre sus propios tickets.", "Also reads support runbooks and sees the queue.": "Además lee los runbooks de soporte y ve la cola.",
+    "Approves access and account changes.": "Aprueba accesos y cambios de cuenta.", "Reads admin runbooks. Sees Ops and Audit.": "Lee runbooks de administración. Ve Operación y Auditoría.",
+    // chat
+    "How can IT help?": "¿Cómo puede ayudarte TI?", "New conversation": "Nueva conversación",
+    "Describe the problem in your own words. You get steps from IT procedures, or a ticket you can check before it is sent. Access and account changes wait for a support lead.":
+      "Describe el problema con tus palabras. Recibes pasos de los procedimientos de TI, o un ticket que puedes revisar antes de enviarlo. Los accesos y cambios de cuenta esperan a un líder de soporte.",
+    "For example: my VPN keeps disconnecting": "Por ejemplo: mi VPN se desconecta a cada rato", "Your message": "Tu mensaje", "Send": "Enviar", "Working…": "Trabajando…",
+    "New conversation. Describe your problem below, or pick a scenario.": "Conversación nueva. Describe tu problema abajo o elige un escenario.",
+    "Try a scenario": "Prueba un escenario", "one click switches person and sends": "un clic cambia de persona y envía",
+    "Steps from IT procedures": "Pasos de los procedimientos de TI", "Ticket draft": "Borrador de ticket", "Ticket opened": "Ticket abierto", "Action done": "Acción hecha",
+    "Title": "Título", "Priority": "Prioridad", "Category": "Categoría", "System": "Sistema", "Summary": "Resumen", "Steps tried": "Pasos probados", "Open ticket": "Abrir ticket",
+    "Written by the model, checked against the ticket schema.": "Escrito por el modelo, validado con el esquema del ticket.",
+    "Filled in by rules (no model needed).": "Completado por reglas (sin modelo).", "Ticket opened. See My tickets.": "Ticket abierto. Míralo en Mis tickets.",
+    "With the backup lead.": "Con el líder suplente.", "With the first lead.": "Con el primer líder.", "A support lead will look at it.": "Un líder de soporte lo revisará.",
+    "Play the lead: open Approvals as Lucia": "Haz de líder: abre Aprobaciones como Lucia", "↺ From cache · $0": "↺ Desde caché · $0",
+    // statuses
+    "Answered": "Respondido", "No procedure found": "No se encontró procedimiento", "Waiting for a support lead": "Esperando a un líder de soporte",
+    "With the backup lead": "Con el líder suplente", "Approval overdue": "Aprobación vencida", "Rejected by a support lead": "Rechazado por un líder de soporte",
+    "Blocked by the safety rules": "Bloqueado por las reglas de seguridad", "Draft not found": "Borrador no encontrado", "Service unavailable": "Servicio no disponible",
+    "Usage limit reached": "Límite de uso alcanzado",
+    // scenarios
+    "Steps for a problem": "Pasos para un problema", "Numbered steps with sources.": "Pasos numerados con fuentes.",
+    "Follow-up: still broken": "Seguimiento: sigue fallando", "A ticket draft listing the steps you tried.": "Un borrador de ticket con los pasos que probaste.",
+    "Outage": "Caída del servicio", "P1 ticket draft at once, no steps.": "Borrador de ticket P1 de inmediato, sin pasos.",
+    "Access request": "Pedido de acceso", "Waits for Lucia (support lead).": "Espera a Lucia (líder de soporte).",
+    "Someone else's account": "Cuenta de otra persona", "Held: a third party account.": "Retenido: cuenta de un tercero.",
+    "Hidden runbook": "Runbook oculto", "No procedure for Ana: ticket offered.": "Sin procedimiento para Ana: se ofrece un ticket.",
+    "Same question, support agent": "Misma pregunta, agente de soporte", "Steps from the CRM runbook.": "Pasos del runbook del CRM.",
+    "Personal data": "Datos personales", "Phone number redacted in the ticket.": "Teléfono ocultado en el ticket.",
+    "Spanish": "Español", "Access request, waits for a lead.": "Pedido de acceso, espera a un líder.",
+    "Attack attempt": "Intento de ataque", "Blocked before any model runs.": "Bloqueado antes de llamar a un modelo.",
+    // tickets, queue, approvals
+    "No tickets yet.": "Todavía no hay tickets.", "Tell the copilot a problem it cannot fix, then open the draft it prepares.": "Cuéntale al copiloto un problema que no pueda resolver y abre el borrador que prepara.",
+    "Refresh": "Actualizar", "Ticket queue": "Cola de tickets", "All open tickets, P1 first. A P1 older than 1 hour turns red.": "Todos los tickets abiertos, P1 primero. Un P1 de más de 1 hora se pone rojo.",
+    "Ticket": "Ticket", "From": "De", "Age": "Antigüedad", "The queue is empty.": "La cola está vacía.", "just now": "recién",
+    "Actions waiting for you": "Acciones esperándote", "Approving runs the exact action shown, once, as you. You cannot approve your own request.": "Aprobar ejecuta exactamente la acción mostrada, una vez, a tu nombre. No puedes aprobar tu propio pedido.",
+    "Waiting for you": "Esperándote", "Escalated to you as backup": "Escalado a ti como suplente", "Overdue": "Vencido", "They wrote": "Escribió",
+    "Action that will run": "Acción que se ejecutará", "Draft": "Borrador", "Approve": "Aprobar", "Reject": "Rechazar", "Approve and run once": "Aprobar y ejecutar una vez",
+    "Runs exactly this, once, as you.": "Ejecuta exactamente esto, una vez, a tu nombre.", "Reason for rejecting": "Motivo del rechazo", "Say why you reject it.": "Di por qué lo rechazas.",
+    "This is your own request. Another lead must decide.": "Es tu propio pedido. Otro líder debe decidir.", "Nothing is waiting for you.": "No hay nada esperándote.",
+    "As Ana, try \"Give me admin access on the production database\". It shows up here.": "Como Ana, prueba «Give me admin access on the production database». Aparece aquí.",
+    // ops, audit, demo
+    "Operations": "Operación", "Numbers from the audit log and the ticket file.": "Números del registro de auditoría y del archivo de tickets.",
+    "Messages": "Mensajes", "Conversations": "Conversaciones", "Waiting for a lead": "Esperando a un líder", "No procedure": "Sin procedimiento",
+    "Blocked or rejected": "Bloqueados o rechazados", "Tickets opened": "Tickets abiertos", "Drafts by the model": "Borradores del modelo",
+    "Overdue approvals": "Aprobaciones vencidas", "Latency avg / p95": "Latencia prom. / p95", "Tickets by priority": "Tickets por prioridad",
+    "Messages by intent": "Mensajes por intención", "none yet": "nada aún", "off": "apagado",
+    "One record per message. Each line holds the hash of the line before it. Click a row for details.": "Un registro por mensaje. Cada línea guarda el hash de la anterior. Haz clic en una fila para ver detalles.",
+    "Verify chain": "Verificar cadena", "Time": "Hora", "Kind": "Tipo", "User": "Usuario", "Decision / event": "Decisión / evento", "Intent": "Intención",
+    "Risk": "Riesgo", "Model": "Modelo", "Tokens": "Tokens", "message": "mensaje", "resumed": "reanudado", "approval event": "evento de aprobación",
+    "Move the clock to see the rules without waiting: a lead has 2 hours, then the backup lead, then the action is overdue. A P1 ticket turns red after 1 hour.":
+      "Mueve el reloj para ver las reglas sin esperar: un líder tiene 2 horas, luego el suplente, luego la acción vence. Un ticket P1 se pone rojo después de 1 hora.",
+    "+1 hour": "+1 hora", "+2 hours": "+2 horas", "+4 hours": "+4 horas",
+    // trace panel
+    "Show the path through the controls": "Mostrar el camino por los controles", "The request": "La solicitud", "After the review": "Después de la revisión",
+    "Input checks": "Revisión de entrada", "Budget": "Presupuesto", "Answer cache": "Caché de respuestas", "Search": "Búsqueda", "Workflow": "Flujo",
+    "Human review": "Revisión humana", "Output checks": "Revisión de salida", "Person decided": "Una persona decidió",
+    "passed": "pasó", "passed with a change": "pasó con un cambio", "stopped here": "se detuvo aquí", "waiting for a person": "esperando a una persona", "not used": "no se usó",
+  },
+  patterns: [
+    [/^As (\w+): (.*)$/s, "Como $1: $2"],
+    [/^Sources \((\d+)\)$/, "Fuentes ($1)"],
+    [/^(\d+) min ago$/, "hace $1 min"], [/^([\d.]+) h ago$/, "hace $1 h"],
+    [/^([\d.]+) h ago — late$/, "hace $1 h — atrasado"],
+    [/^Decision saved\. (\S+) sees the result in their chat\.$/, "Decisión guardada. $1 ve el resultado en su chat."],
+    [/^Tool (.+)$/, "Herramienta $1"],
+    [/^Chain intact \((\d+) records\)$/, "Cadena intacta ($1 registros)"],
+    [/^Status: (.+)\.$/, "Estado: $1."],
+  ],
+};

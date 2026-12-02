@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "governed-core": {
+      "command": "python",
+      "args": ["mcp_server/governed_mcp.py"],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "disabled": false,
+      "autoApprove": ["list_users", "check_request", "list_approvals", "explain_request", "audit_verify"]
+    }
+  }
+}

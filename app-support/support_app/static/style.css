@@ -168,3 +168,22 @@ tbody tr[data-i]:hover { background: var(--info-bg); }
 tr.late td { background: var(--bad-bg); }
 .empty-chat { text-align: center; color: var(--muted); padding: 1.5rem 0 .5rem; }
 @media (max-width: 860px) { .draft { grid-template-columns: 1fr; } .msg, .msg.bot { max-width: 100%; } }
+
+/* -- trace panel ("Show the path") ---------------------------------------------------------------- */
+.trace-box { margin: .6rem 0 0; border-top: 1px dashed var(--line); padding-top: .5rem; }
+.trace-box summary { color: var(--brand); font-weight: 600; }
+.trace-run { margin: .5rem 0; }
+.trace-head { margin-bottom: .3rem; }
+.trace { list-style: none; margin: 0; padding: 0 0 0 .2rem; position: relative; }
+.trace::before { content: ""; position: absolute; left: .85rem; top: .4rem; bottom: .4rem; width: 2px; background: var(--line); }
+.trace-stage { display: flex; gap: .6rem; align-items: flex-start; padding: .25rem 0; position: relative; animation: trace-in .25s ease both; animation-delay: calc(var(--i) * 60ms); }
+.trace-dot { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; z-index: 1; background: var(--idle-bg); color: var(--idle); border: 2px solid var(--panel); }
+.trace-stage.ok .trace-dot { background: var(--ok-bg); color: var(--ok); }
+.trace-stage.warn .trace-dot { background: var(--warn-bg); color: var(--warn); }
+.trace-stage.stop .trace-dot { background: var(--bad-bg); color: var(--bad); }
+.trace-stage.wait .trace-dot { background: var(--info-bg); color: var(--info); }
+.trace-stage.skip { opacity: .5; }
+.trace-state { color: var(--muted); font-size: .82rem; }
+.trace-detail { font-size: .85rem; color: var(--muted); word-break: break-word; }
+@keyframes trace-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .trace-stage { animation: none; } }

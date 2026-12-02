@@ -56,12 +56,43 @@ A bad pack fails at startup with the file and key in the message.
 
 ## Status
 
-Core (6 controls) and four plugins (RAG, human review, answer cache, judge evals) are built and tested. Planned: observability.
+Core (6 controls, plus `core/trace.py`) and five plugins (RAG, human review, answer cache, judge evals, web page) are built and tested, with an MCP server and an app generator. Planned: observability export.
 `BedrockProvider` is written but not tested against the real service.
+
+## Make a third app in one command
+
+```powershell
+.\.venv\Scripts\python -m scaffold hr --title "HR Helper" --roles employee,manager,hr_partner --approver-role hr_partner
+cd app-hr; ..\.venv\Scripts\python -m pytest -q; ..\.venv\Scripts\python evals\run_evals.py
+```
+
+It writes `app-hr/` with a pack, a page (the `plugins/web` plugin), a golden set, release gates and tests that pass at once.
+The **pack-builder** agent (below) then fills it from a two-line brief.
+
+## Show the path
+
+Every answer in both apps has a **Show the path through the controls** panel: input checks, budget, cache, search,
+workflow, model, tools, human review, output checks and the audit hash, drawn from the real audit record (`core/trace.py`).
+While a request waits for a person, the requester's view hides which documents were found.
+
+## Use it from Kiro (MCP)
+
+`mcp_server/governed_mcp.py` exposes both apps as 9 MCP tools (ask, check, approve, explain, verify), going through the
+apps' own routes, so an agent gets exactly the rules a person on the page gets. Copy `mcp_server/mcp.json.example` to
+`.kiro/settings/mcp.json` once; see `mcp_server/README.md`.
 
 ## Built with Kiro
 
-Specs, steering and hooks are in `.kiro/`. See `.kiro/specs/core/`.
+Everything is in `.kiro/`:
+
+| Part | What it does |
+|---|---|
+| `specs/` | 6 specs (core, rag, hitl, both apps, Kiro integration). Every task ends with passing tests. |
+| `steering/` | 7 files: what is generic, what belongs to each app, mistakes the tests found. |
+| `hooks/` | Tests on save; release gates when a prompt, document or golden set changes; a spec-sync agent prompt when requirements change; gates before the agent says "done"; a `PreToolUse` guard that blocks app words in `core/` and `plugins/`. |
+| `agents/` | **pack-builder** (builds a new app, may not write the core), **gate-keeper** (runs every gate, cannot edit, gives SHIP or FIX), **governed-assistant** (answers only through the MCP tools). |
+
+Both pages have an **ES / EN** switch. The project home page is `docs/index.html`.
 
 MIT License.
 

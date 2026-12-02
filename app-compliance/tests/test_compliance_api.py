@@ -266,3 +266,16 @@ def test_my_requests_lists_only_own_and_shows_the_decided_answer(client):
     client.post(f"/api/approvals/{tid}/decision", json={"action": "approve"}, headers=as_("diego"))
     after = client.get("/api/my-requests", headers=as_("ana")).json()[0]
     assert after["status"] != "waiting_review" and after["text"]
+
+
+def test_trace_shows_the_path_and_hides_held_evidence_from_the_requester(client):
+    ok = client.post("/api/ask", json={"text": "How many hours do I have to report a suspected breach?"}, headers=as_("ana")).json()
+    t = client.get(f"/api/requests/{ok['request_id']}/trace", headers=as_("ana")).json()
+    stages = {s["key"]: s for s in t["chain"][0]["stages"]}
+    assert "POL-CUMPL-001" in stages["search"]["detail"] and stages["audit"]["status"] == "ok"
+    held = client.post("/api/ask", json={"text": "Must I report a suspected breach to the regulator?"}, headers=as_("ana")).json()
+    mine = client.get(f"/api/requests/{held['request_id']}/trace", headers=as_("ana")).json()
+    assert "POL-" not in json.dumps(mine) and "after the review" in json.dumps(mine)
+    officer = client.get(f"/api/requests/{held['request_id']}/trace", headers=as_("diego")).json()
+    assert "POL-CUMPL-001" in json.dumps(officer)  # an auditor sees everything
+    assert client.get(f"/api/requests/{ok['request_id']}/trace", headers=as_("bruno")).status_code == 404

@@ -17,6 +17,7 @@ from compliance_app.demo_users import APPROVER_ROLES, AUDIT_ROLES, OPS_ROLES, US
 from compliance_app.ops import summarize
 from core import Governed, load_pack
 from core.guardrails import redact_pii
+from core.trace import explain_chain, requester_view
 from core.types import (
     Answer,
     Blocked,
@@ -207,6 +208,18 @@ def create_app(
             out["status"] = {"escalated_to_backup": "escalated_to_backup", "overdue": "overdue"}.get(
                 review_state["status"], "waiting_review")
         return out
+
+    @app.get("/api/requests/{request_id}/trace")
+    def request_trace(request_id: str, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
+        """The path a request took through the controls, read from the audit log."""
+        entry = requests.get(request_id)
+        auditor = user["role"] in AUDIT_ROLES
+        if not auditor and (not entry or entry["user"] != user["id"]):
+            raise HTTPException(404, "unknown request")
+        chain = explain_chain(gov.audit.read(), request_id)
+        if not chain:
+            raise HTTPException(404, "unknown request")
+        return {"request_id": request_id, "chain": chain if auditor else requester_view(chain)}
 
     @app.get("/api/approvals")
     def approvals(user: dict[str, str] = Depends(need(APPROVER_ROLES))) -> list[dict[str, Any]]:

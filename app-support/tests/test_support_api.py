@@ -104,3 +104,15 @@ def test_page_and_health(client):
     assert "Support Copilot" in client.get("/").text
     h = client.get("/health").json()
     assert h["ok"] and h["model_mode"].startswith("extractive")
+
+
+def test_trace_of_a_held_action_then_its_resume(client):
+    r = chat(client, "ana", "Give me read access to the CRM").json()
+    before = client.get(f"/api/requests/{r['request_id']}/trace", headers=as_("ana")).json()
+    tool = [s for s in before["chain"][0]["stages"] if s["key"] == "tool"][0]
+    assert tool["status"] == "wait" and "PROC-ACC-006" not in str(before)
+    items = client.get("/api/approvals", headers=as_("lucia")).json()
+    client.post(f"/api/approvals/{items[0]['ticket_id']}/decision", json={"action": "approve"}, headers=as_("lucia"))
+    after = client.get(f"/api/requests/{r['request_id']}/trace", headers=as_("ana")).json()
+    assert len(after["chain"]) == 2 and after["chain"][1]["stages"][0]["detail"].startswith("lucia chose approve")
+    assert client.get(f"/api/requests/{r['request_id']}/trace", headers=as_("pablo")).status_code == 404

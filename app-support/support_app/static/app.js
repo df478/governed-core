@@ -197,6 +197,7 @@ function botBody(res) {
       res.review ? (res.review.with_backup ? "With the backup lead." : "With the first lead.") : "A support lead will look at it."));
     parts.push(h("div", { class: "row" }, h("button", { class: "primary", onclick: () => switchUser("lucia", "approvals") }, "Play the lead: open Approvals as Lucia")));
   }
+  if (res.request_id && window.governedTrace) parts.push(window.governedTrace(api, res.request_id));
   return parts;
 }
 

@@ -34,7 +34,7 @@ class Chunk:
 
     @property
     def search_text(self) -> str:
-        """What is matched and embedded: the title helps ("AML thresholds") when the body does not repeat it."""
+        """What is matched and embedded: the title helps ("Salary bands") when the body does not repeat it."""
         return f"{self.title}\n{self.text}"
 
 

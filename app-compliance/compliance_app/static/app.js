@@ -162,7 +162,8 @@ function resultCard(res) {
     d.review_task_id ? h("p", { class: "muted", text: `A document review task was opened (${d.review_task_id}${d.stale ? ", out-of-date document" : ""}).` }) : null,
     d.action ? h("p", { class: "muted", text: `Exception request ${d.action} was created after approval.` }) : null,
     d.human ? h("p", { class: "muted", text: `Reviewed by ${d.human.approver}: ${d.human.corrected ? "corrected" : "approved"}.` }) : null,
-    res.request_id ? h("p", { class: "muted", text: `Request ${res.request_id.slice(0, 8)}` }) : null);
+    res.request_id ? h("p", { class: "muted", text: `Request ${res.request_id.slice(0, 8)}` }) : null,
+    res.request_id && window.governedTrace ? window.governedTrace(api, res.request_id) : null);
   return card;
 }
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Governed Core: rules, limits and a paper trail for any AI app</title>
+  <meta name="description" content="A small template that gives any AI app access rules, budget limits, human review and a tamper-evident audit log. Two apps built on it.">
+  <style>
+    :root { --bg:#0e1622; --panel:#152234; --line:#24354d; --text:#e9eef6; --muted:#9fb0c6; --brand:#6fb2ff; --ok:#6fdc9c; --warn:#ffc866; --bad:#ff8d8d; --info:#8dbcff; }
+    @media (prefers-color-scheme: light) { :root { --bg:#f4f6f9; --panel:#fff; --line:#dde3ea; --text:#16202b; --muted:#596678; --brand:#0b5cad; --ok:#0f6b3a; --warn:#8a5a00; --bad:#a11a1a; --info:#1d4f91; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: var(--brand); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    header { padding: 3.5rem 0 2rem; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .lang { display: flex; gap: .3rem; }
+    .lang button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: .2rem .7rem; cursor: pointer; font: inherit; }
+    .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--brand); }
+    .eyebrow { color: var(--brand); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: .4rem 0 1rem; max-width: 18ch; }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+    .cta { display: flex; gap: .7rem; flex-wrap: wrap; margin: 1.6rem 0 0; }
+    .btn { display: inline-block; padding: .7rem 1.2rem; border-radius: 10px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+    .btn.primary { background: var(--brand); color: #08121f; border-color: var(--brand); }
+    section { padding: 2.2rem 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 1.6rem; margin: 0 0 1rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem; }
+    .card h3 { margin: .2rem 0 .5rem; }
+    .muted { color: var(--muted); }
+    .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: .1rem .55rem; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); margin: 0 .3rem .3rem 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+    .flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .75rem; font-weight: 600; }
+    .flow i { color: var(--muted); font-style: normal; }
+    .flow .stop { border-color: var(--bad); color: var(--bad); } .flow .wait { border-color: var(--info); color: var(--info); }
+    .nums { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .num b { display: block; font-size: 2rem; line-height: 1.1; color: var(--ok); }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    footer { padding: 2rem 0 3rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .9rem; }
+    code { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0 .35rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <span class="eyebrow" data-es="Plantilla Skeleton Crew">Skeleton Crew template</span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+    <h1 data-es="Reglas, límites y un registro para cualquier app de IA">Rules, limits and a paper trail for any AI app</h1>
+    <p class="lead" data-es="Una empresa no puede usar un chatbot que lee documentos ocultos, gasta sin límite o responde preguntas riesgosas sin que una persona revise. Governed Core es una plantilla pequeña que resuelve eso una vez, para cualquier app.">A company cannot use a chatbot that reads hidden documents, spends without limit, or answers risky questions with no person checking. Governed Core is a small template that solves this once, for any app.</p>
+    <div class="cta">
+      <a class="btn primary" id="link-compliance" href="http://127.0.0.1:8000" data-es="Abrir app 1: Cumplimiento">Open app 1: Compliance</a>
+      <a class="btn primary" id="link-support" href="http://127.0.0.1:8001" data-es="Abrir app 2: Soporte TI">Open app 2: IT Support</a>
+      <a class="btn" href="https://github.com/" id="link-repo" data-es="Código">Source code</a>
+    </div>
+  </header>
+
+  <section>
+    <h2 data-es="El problema">The problem</h2>
+    <div class="grid">
+      <div class="card"><h3 data-es="Fugas">Leaks</h3><p class="muted" data-es="El modelo cita un archivo que el usuario no debía ver. Ni siquiera debe saber que existe.">The model quotes a file the user was not allowed to see. The user should not even learn it exists.</p></div>
+      <div class="card"><h3 data-es="Respuestas sin revisar">Unchecked answers</h3><p class="muted" data-es="Una pregunta regulatoria o un pedido de acceso de administrador recibe una respuesta, o una acción, sin que nadie apruebe.">A regulatory question or an admin access request gets an answer, or an action, with nobody approving it.</p></div>
+      <div class="card"><h3 data-es="Sin rastro">No trail</h3><p class="muted" data-es="Después, nadie puede probar qué documentos se usaron, qué modelo respondió, ni quién aprobó.">Later, nobody can prove which documents were used, which model answered, or who approved.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-es="Cada pedido sigue el mismo camino">Every request takes the same path</h2>
+    <div class="flow" aria-label="Request path">
+      <span data-es="Revisión de entrada">Input checks</span><i>→</i><span data-es="Presupuesto">Budget</span><i>→</i><span data-es="Búsqueda con permisos">Search with access</span><i>→</i>
+      <span data-es="Modelo por riesgo">Model by risk</span><i>→</i><span data-es="Fuentes citadas">Cited sources</span><i>→</i><span class="wait" data-es="Persona, si es riesgoso">Person, if risky</span><i>→</i><span data-es="Registro encadenado">Chained audit</span>
+    </div>
+    <p class="muted" data-es="Cada respuesta en las apps tiene un botón «Mostrar el camino» que dibuja este recorrido desde el registro real.">Every answer in the apps has a "Show the path" button that draws this route from the real audit record.</p>
+  </section>
+
+  <section>
+    <h2 data-es="Dos apps, un mismo núcleo">Two apps, one core</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="tag" data-es="App 1">App 1</span><span class="tag" data-es="Banco ficticio">Fictional bank</span>
+        <h3 data-es="Asistente de Cumplimiento">Compliance Assistant</h3>
+        <p class="muted" data-es="Para el personal de un banco. Responde sobre políticas internas con la cita exacta, muestra cuando dos documentos se contradicen y retiene las preguntas regulatorias para un oficial de cumplimiento.">For bank staff. Answers internal policy questions with the exact quote, shows when two documents disagree, and holds regulatory questions for a compliance officer.</p>
+      </div>
+      <div class="card">
+        <span class="tag" data-es="App 2">App 2</span><span class="tag" data-es="Mesa de ayuda TI">IT help desk</span>
+        <h3 data-es="Copiloto de Soporte Interno">Internal Support Copilot</h3>
+        <p class="muted" data-es="Para cualquier empleado. Un chat que da pasos desde procedimientos de TI, recuerda la conversación, prepara un ticket cuando los pasos fallan y envía los pedidos de acceso a un líder de soporte.">For any employee. A chat that gives steps from IT procedures, remembers the conversation, drafts a ticket when the steps fail, and sends access requests to a support lead.</p>
+      </div>
+      <div class="card">
+        <span class="tag" data-es="App 3, la tuya">App 3, yours</span>
+        <h3 data-es="Una nueva app en un comando">A new app in one command</h3>
+        <p class="muted" data-es="La plantilla crea una app completa con página, reglas y pruebas que ya pasan:">The template makes a full app with a page, rules and tests that already pass:</p>
+        <p><code>python -m scaffold hr --roles employee,manager</code></p>
+      </div>
+    </div>
+    <table style="margin-top:1rem">
+      <thead><tr><th></th><th data-es="Cumplimiento">Compliance</th><th data-es="Soporte">Support</th></tr></thead>
+      <tbody>
+        <tr><td data-es="Forma">Shape</td><td data-es="Una pregunta, una respuesta">One question, one answer</td><td data-es="Conversación">Conversation</td></tr>
+        <tr><td data-es="Salida del modelo">Model output</td><td data-es="Texto con citas">Cited text</td><td data-es="Pasos con citas, o un ticket en JSON validado">Cited steps, or a ticket as checked JSON</td></tr>
+        <tr><td data-es="Acciones">Actions</td><td data-es="Pedido de excepción">Exception request</td><td data-es="Abrir ticket, dar acceso, restablecer cuenta">Open ticket, grant access, reset account</td></tr>
+        <tr><td data-es="Quién aprueba">Who approves</td><td data-es="Oficial de cumplimiento">Compliance officer</td><td data-es="Líder de soporte">Support lead</td></tr>
+        <tr><td data-es="Cambios al núcleo">Core changes</td><td>4</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 data-es="Probado, no prometido">Tested, not promised</h2>
+    <div class="nums">
+      <div class="card num"><b id="n-tests">450+</b><span class="muted" data-es="pruebas, incluidas pruebas de propiedades">tests, including property tests</span></div>
+      <div class="card num"><b>0</b><span class="muted" data-es="fugas de documentos ocultos en ambos conjuntos dorados">leaks of hidden documents in both golden sets</span></div>
+      <div class="card num"><b>100%</b><span class="muted" data-es="de acciones y preguntas riesgosas retenidas para una persona">of risky questions and actions held for a person</span></div>
+      <div class="card num"><b>1.00</b><span class="muted" data-es="de oraciones con cita en respuestas normativas">of claim sentences cited in normative answers</span></div>
+    </div>
+    <p class="muted" data-es="Cada regla de lanzamiento tiene una prueba que la rompe a propósito y verifica que la regla falla. Con un modelo real (Groq), un juez dio 1.00 de fidelidad a las respuestas de cumplimiento enviadas al personal.">Each release gate has a test that breaks its rule on purpose and checks that the gate fails. With a real model (Groq), a judge gave the compliance answers sent to staff 1.00 faithfulness.</p>
+  </section>
+
+  <section>
+    <h2 data-es="Hecho con Kiro">Built with Kiro</h2>
+    <div class="grid">
+      <div class="card"><h3>Specs</h3><p class="muted" data-es="5 especificaciones: núcleo, búsqueda, revisión humana y las dos apps. Cada tarea termina con pruebas que pasan.">5 specs: core, search, human review and both apps. Every task ends with passing tests.</p></div>
+      <div class="card"><h3>Hooks</h3><p class="muted" data-es="Pruebas al guardar, reglas de lanzamiento cuando cambia un prompt, y un bloqueo que impide escribir palabras de una app en el núcleo.">Tests on save, release gates when a prompt changes, and a block that stops app words from entering the core.</p></div>
+      <div class="card"><h3>Steering</h3><p class="muted" data-es="7 archivos: qué es genérico, qué pertenece a cada app, y errores que las pruebas encontraron.">7 files: what is generic, what belongs to each app, and mistakes the tests found.</p></div>
+      <div class="card"><h3 data-es="Agentes y MCP">Agents and MCP</h3><p class="muted" data-es="Un agente crea apps nuevas, otro revisa las reglas sin poder editar, y un servidor MCP deja que Kiro pregunte a las apps con las mismas reglas.">One agent builds new apps, one reviews the gates and cannot edit, and an MCP server lets Kiro ask the apps under the same rules.</p></div>
+    </div>
+  </section>
+
+  <footer data-es="Demostración. El banco, las personas y todos los documentos son inventados. Licencia MIT.">Demo. The bank, the people and all documents are invented. MIT License.</footer>
+</div>
+<script>
+  // Live links: set them in one place after deploying, e.g. docs/index.html?compliance=https://...&support=https://...
+  (function () {
+    const q = new URLSearchParams(location.search);
+    for (const k of ["compliance", "support", "repo"]) { const v = q.get(k); if (v && /^https:\/\//.test(v)) document.getElementById("link-" + k).href = v; }
+    const en = new Map();
+    document.querySelectorAll("[data-es]").forEach((el) => en.set(el, el.textContent));
+    function set(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-es]").forEach((el) => { el.textContent = lang === "es" ? el.dataset.es : en.get(el); });
+      document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      localStorage.setItem("govLang", lang);
+    }
+    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => set(b.dataset.lang)));
+    const start = localStorage.getItem("govLang") || ((navigator.language || "").startsWith("es") ? "es" : "en");
+    if (start === "es") set("es");
+  })();
+</script>
+</body>
+</html>

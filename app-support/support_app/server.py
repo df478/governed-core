@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from core import Governed, load_pack
+from core.trace import explain_chain, requester_view
 from core.types import Answer, Blocked, BudgetExhausted, Pending, Request, Unavailable, result_from_dict, result_to_dict
 from plugins.hitl import AlreadyDecided, BadDecision, NotAllowed, UnknownTicket, review
 from support_app import llm_choice
@@ -202,6 +203,18 @@ def create_app(
             raise HTTPException(404, "unknown request")
         queue.sweep()
         return {**current_status(entry, user), "request_id": request_id, "thread_id": entry["thread_id"]}
+
+    @app.get("/api/requests/{request_id}/trace")
+    def request_trace(request_id: str, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
+        """The path a message took through the controls, read from the audit log."""
+        entry = requests.get(request_id)
+        auditor = user["role"] in AUDIT_ROLES
+        if not auditor and (not entry or entry["user"] != user["id"]):
+            raise HTTPException(404, "unknown request")
+        chain = explain_chain(gov.audit.read(), request_id)
+        if not chain:
+            raise HTTPException(404, "unknown request")
+        return {"request_id": request_id, "chain": chain if auditor else requester_view(chain)}
 
     @app.post("/api/tickets/confirm")
     def confirm(body: ConfirmBody, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:

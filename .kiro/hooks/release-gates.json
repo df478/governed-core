@@ -1,0 +1,37 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Compliance release gates when its prompts, documents, config or golden set change",
+      "description": "A prompt or document edit can break an answer without breaking a unit test. The golden set catches it.",
+      "trigger": "PostFileSave",
+      "matcher": "app-compliance[\\\\/](pack[\\\\/](prompts|docs)[\\\\/].*|pack[\\\\/]config\\.yaml|evals[\\\\/]golden\\.yaml)$",
+      "action": { "type": "command", "command": "python app-compliance/evals/run_evals.py" },
+      "timeout": 180
+    },
+    {
+      "name": "Support release gates when its prompts, documents, config or golden set change",
+      "trigger": "PostFileSave",
+      "matcher": "app-support[\\\\/](pack[\\\\/](prompts|docs)[\\\\/].*|pack[\\\\/]config\\.yaml|evals[\\\\/]golden\\.yaml)$",
+      "action": { "type": "command", "command": "python app-support/evals/run_evals.py" },
+      "timeout": 180
+    },
+    {
+      "name": "Keep design and tasks in step with a changed requirements file",
+      "description": "When a spec's requirements change, ask the agent to check its design and tasks still match.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A requirements.md file in .kiro/specs just changed. Open the design.md and tasks.md next to it. List every requirement (R-number) that design.md does not cover, and every task that no longer matches a requirement. Do not edit any file. Reply with a short table, or 'In step' if nothing is missing."
+      }
+    },
+    {
+      "name": "Run the gates before the agent says it is done",
+      "description": "When the agent ends a turn that changed an app, run that app's gates so a broken gate is never reported as done.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "python scripts/hooks/gates_if_changed.py" },
+      "timeout": 300
+    }
+  ]
+}

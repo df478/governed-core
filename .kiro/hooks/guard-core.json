@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block app words in core and plugins",
+      "description": "Before any write tool runs, refuse a change that puts app words (bank, VPN, ticket desk...) into core/ or plugins/. Keeps the template generic.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "python scripts/hooks/guard_core_words.py" },
+      "timeout": 15
+    }
+  ]
+}
