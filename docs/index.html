@@ -78,7 +78,24 @@
     footer::before { content: ""; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--ghost) center / contain no-repeat; mask: var(--ghost) center / contain no-repeat; }
     code { font-family: var(--mono); font-size: .875em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
     :root { --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 10C20.95 10 12 18.95 12 30v20l6.5-4.5L25 50l7-4.5 7 4.5 6.5-4.5L52 50V30c0-11.05-8.95-20-20-20Zm-6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z'/%3E%3C/svg%3E"); }
-    @media (max-width: 640px) { header { padding: 24px 20px 32px; } .top { margin-bottom: 24px; } .wrap { padding: 0 16px; } section { padding-top: 32px; } }
+    .status { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: .875rem; color: var(--navy-muted); }
+    .dot-status { display: inline-flex; align-items: center; gap: 8px; }
+    .dot-status i { width: 9px; height: 9px; border-radius: 50%; background: var(--navy-muted); opacity: .6; }
+    .dot-status.up i { background: #6FDC9C; opacity: 1; box-shadow: 0 0 0 4px rgba(111, 220, 156, .2); }
+    .dot-status.down i { background: #FFC866; opacity: 1; }
+    .steps { list-style: none; counter-reset: st; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
+    .steps li { counter-increment: st; display: grid; grid-template-columns: 32px 1fr; gap: 4px 12px; align-items: start; }
+    .steps li::before { content: counter(st); grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--blue-soft); color: var(--blue); font: 700 .875rem/1 var(--mono); }
+    .cmd { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 84px 12px 14px; box-shadow: var(--shadow); }
+    .cmd code { display: block; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; font-size: .8125rem; }
+    .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 6px;
+      padding: 4px 10px; font: 600 .75rem/1.4 var(--body); cursor: pointer; }
+    .copy:hover { border-color: var(--blue); }
+    .copy.done { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+    footer { flex-wrap: wrap; justify-content: space-between; }
+    .links { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
+    .links a { color: var(--muted); text-decoration: none; font-weight: 600; } .links a:hover { color: var(--blue); }    @media (max-width: 640px) { header { padding: 24px 20px 32px; } .top { margin-bottom: 24px; } .wrap { padding: 0 16px; } section { padding-top: 32px; } }
     @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   </style>
@@ -96,19 +113,51 @@
     <h1 data-es="Reglas, límites y un registro para cualquier app de IA">Rules, limits and a paper trail for any AI app</h1>
     <p class="lead" data-es="Una empresa no puede usar un chatbot que lee documentos ocultos, gasta sin límite o responde preguntas riesgosas sin que una persona revise. Governed Core es una plantilla pequeña que resuelve eso una vez, para cualquier app.">A company cannot use a chatbot that reads hidden documents, spends without limit, or answers risky questions with no person checking. Governed Core is a small template that solves this once, for any app.</p>
     <div class="cta">
-      <a class="btn primary" id="link-compliance" href="http://127.0.0.1:8000" data-es="Abrir app 1: Cumplimiento">Open app 1: Compliance</a>
-      <a class="btn primary" id="link-support" href="http://127.0.0.1:8001" data-es="Abrir app 2: Soporte TI">Open app 2: IT Support</a>
-      <a class="btn" href="https://github.com/" id="link-repo" data-es="Código">Source code</a>
+      <a class="btn primary" id="link-compliance" href="http://127.0.0.1:8000" data-es="Abrir app 1: Cumplimiento" target="_blank" rel="noopener noreferrer">Open app 1: Compliance</a>
+      <a class="btn primary" id="link-support" href="http://127.0.0.1:8001" data-es="Abrir app 2: Soporte TI" target="_blank" rel="noopener noreferrer">Open app 2: IT Support</a>
+      <a class="btn" href="https://github.com/df478/governed-core" id="link-repo" data-es="Código en GitHub" target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
+    </div>
+    <div class="status" aria-live="polite">
+      <span class="dot-status" id="st-compliance" data-port="8000" data-name="1"><i></i><span class="st-text">App 1</span></span>
+      <span class="dot-status" id="st-support" data-port="8001" data-name="2"><i></i><span class="st-text">App 2</span></span>
     </div>
   </header>
+
+  <section id="run">
+    <h2 data-es="Ejecútalo en 3 pasos">Run it in 3 steps</h2>
+    <p class="muted" data-es="Necesitas Python 3.11 o más nuevo. Sin claves de API: las apps traen un modelo de demostración. Ejecuta esto en la carpeta del proyecto.">You need Python 3.11 or newer. No API keys: the apps ship with a demo model. Run this in the project folder.</p>
+    <ol class="steps">
+      <li><strong data-es="Instalar (una vez)">Install (once)</strong>
+        <div class="cmd"><code>python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]" -e "app-compliance[dev]" -e "app-support[dev]"</code><button type="button" class="copy" data-es="Copiar">Copy</button></div></li>
+      <li><strong data-es="Iniciar la app 1 (una terminal)">Start app 1 (one terminal)</strong>
+        <div class="cmd"><code>cd app-compliance; ..\.venv\Scripts\python -m compliance_app --demo</code><button type="button" class="copy" data-es="Copiar">Copy</button></div></li>
+      <li><strong data-es="Iniciar la app 2 (otra terminal)">Start app 2 (another terminal)</strong>
+        <div class="cmd"><code>cd app-support; ..\.venv\Scripts\python -m support_app --demo</code><button type="button" class="copy" data-es="Copiar">Copy</button></div></li>
+    </ol>
+    <p class="muted"><span data-es="Las luces de arriba se ponen verdes cuando cada app está corriendo. Para un modelo real, agrega una clave gratis de Groq:">The lights at the top turn green when each app is running. For a real model, add a free Groq key:</span>
+      <a href="https://github.com/df478/governed-core#use-a-real-model-with-groq-free" target="_blank" rel="noopener noreferrer" data-es="ver los pasos en el README →">see the steps in the README →</a></p>
+  </section>
 
   <section>
     <h2 data-es="El problema">The problem</h2>
     <div class="grid">
       <div class="card"><h3 data-es="Fugas">Leaks</h3><p class="muted" data-es="El modelo cita un archivo que el usuario no debía ver. Ni siquiera debe saber que existe.">The model quotes a file the user was not allowed to see. The user should not even learn it exists.</p></div>
       <div class="card"><h3 data-es="Respuestas sin revisar">Unchecked answers</h3><p class="muted" data-es="Una pregunta regulatoria o un pedido de acceso de administrador recibe una respuesta, o una acción, sin que nadie apruebe.">A regulatory question or an admin access request gets an answer, or an action, with nobody approving it.</p></div>
+      <div class="card"><h3 data-es="Sin límite de gasto">No spending limit</h3><p class="muted" data-es="Una persona o un error puede gastar todo el presupuesto mensual de IA.">One person or one bug can burn the whole monthly AI budget.</p></div>
       <div class="card"><h3 data-es="Sin rastro">No trail</h3><p class="muted" data-es="Después, nadie puede probar qué documentos se usaron, qué modelo respondió, ni quién aprobó.">Later, nobody can prove which documents were used, which model answered, or who approved.</p></div>
     </div>
+  </section>
+
+  <section>
+    <h2 data-es="Pruébalo en dos minutos">Try it in two minutes</h2>
+    <div class="grid">
+      <div class="card"><span class="tag c">App 1</span><h3 data-es="«Tema regulatorio»">"Regulatory topic"</h3><p class="muted" data-es="Ana pregunta. La respuesta espera. Haz de revisor como Diego y aprueba: recién ahí Ana la ve.">Ana asks. The answer waits. Play the reviewer as Diego and approve: only then does Ana see it.</p></div>
+      <div class="card"><span class="tag c">App 1</span><h3 data-es="«Documento que no puedes leer»">"Document you may not read"</h3><p class="muted" data-es="Bruno recibe «sin evidencia». El archivo de AML existe, pero su rol no lo ve, y nunca sabrá que existe.">Bruno gets "no evidence". The AML file exists, but his role cannot see it, and he never learns it is there.</p></div>
+      <div class="card"><span class="tag s">App 2</span><h3 data-es="«Seguimiento: sigue fallando»">"Follow-up: still broken"</h3><p class="muted" data-es="Pasos para la VPN, luego «sigue fallando»: un borrador de ticket con los pasos ya probados. Revísalo y ábrelo.">VPN steps, then "it still fails": a ticket draft with the steps already tried. Check it and open it.</p></div>
+      <div class="card"><span class="tag s">App 2</span><h3 data-es="«Pedido de acceso»">"Access request"</h3><p class="muted" data-es="Acceso de administrador a producción: espera a Lucia. Al aprobar, se ejecuta una sola vez, a su nombre, por 30 días.">Admin access to production waits for Lucia. On approval it runs once, as her, for 30 days.</p></div>
+    </div>
+    <p class="muted" data-es="En cada respuesta, abre «Mostrar el camino» para ver la línea de tiempo de los controles.">On any answer, open "Show the path" to watch the timeline of the controls.</p>
   </section>
 
   <section>
@@ -155,7 +204,7 @@
   <section>
     <h2 data-es="Probado, no prometido">Tested, not promised</h2>
     <div class="nums">
-      <div class="card num"><b id="n-tests">450+</b><span class="muted" data-es="pruebas, incluidas pruebas de propiedades">tests, including property tests</span></div>
+      <div class="card num"><b id="n-tests">456</b><span class="muted" data-es="pruebas, 41 de ellas de propiedades">tests, 41 of them property-based</span></div>
       <div class="card num"><b>0</b><span class="muted" data-es="fugas de documentos ocultos en ambos conjuntos dorados">leaks of hidden documents in both golden sets</span></div>
       <div class="card num"><b>100%</b><span class="muted" data-es="de acciones y preguntas riesgosas retenidas para una persona">of risky questions and actions held for a person</span></div>
       <div class="card num"><b>1.00</b><span class="muted" data-es="de oraciones con cita en respuestas normativas">of claim sentences cited in normative answers</span></div>
@@ -166,14 +215,23 @@
   <section>
     <h2 data-es="Hecho con Kiro">Built with Kiro</h2>
     <div class="grid">
-      <div class="card"><h3>Specs</h3><p class="muted" data-es="5 especificaciones: núcleo, búsqueda, revisión humana y las dos apps. Cada tarea termina con pruebas que pasan.">5 specs: core, search, human review and both apps. Every task ends with passing tests.</p></div>
-      <div class="card"><h3>Hooks</h3><p class="muted" data-es="Pruebas al guardar, reglas de lanzamiento cuando cambia un prompt, y un bloqueo que impide escribir palabras de una app en el núcleo.">Tests on save, release gates when a prompt changes, and a block that stops app words from entering the core.</p></div>
+      <div class="card"><h3>Specs</h3><p class="muted" data-es="6 especificaciones: núcleo, búsqueda, revisión humana, las dos apps y la integración con Kiro. Cada tarea termina con pruebas que pasan.">6 specs: core, search, human review, both apps and the Kiro integration. Every task ends with passing tests.</p></div>
+      <div class="card"><h3>Hooks</h3><p class="muted" data-es="11 hooks: pruebas al guardar, reglas de lanzamiento cuando cambia un prompt, reglas antes de decir «listo», y un bloqueo que impide escribir palabras de una app en el núcleo.">11 hooks: tests on save, release gates when a prompt changes, gates before the agent says "done", and a block that stops app words from entering the core.</p></div>
       <div class="card"><h3>Steering</h3><p class="muted" data-es="7 archivos: qué es genérico, qué pertenece a cada app, y errores que las pruebas encontraron.">7 files: what is generic, what belongs to each app, and mistakes the tests found.</p></div>
       <div class="card"><h3 data-es="Agentes y MCP">Agents and MCP</h3><p class="muted" data-es="Un agente crea apps nuevas, otro revisa las reglas sin poder editar, y un servidor MCP deja que Kiro pregunte a las apps con las mismas reglas.">One agent builds new apps, one reviews the gates and cannot edit, and an MCP server lets Kiro ask the apps under the same rules.</p></div>
     </div>
+    <p class="muted"><a href="https://github.com/df478/governed-core/blob/main/KIRO.md" data-es="Lee cómo se usó Kiro →" target="_blank" rel="noopener noreferrer">Read how Kiro was used →</a></p>
   </section>
 
-  <footer data-es="Demostración. El banco, las personas y todos los documentos son inventados. Licencia MIT.">Demo. The bank, the people and all documents are invented. MIT License.</footer>
+  <footer>
+    <span data-es="Demostración. El banco, las personas y todos los documentos son inventados.">Demo. The bank, the people and all documents are invented.</span>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/df478/governed-core" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/df478/governed-core#readme" target="_blank" rel="noopener noreferrer">README</a>
+      <a href="https://github.com/df478/governed-core/blob/main/KIRO.md" target="_blank" rel="noopener noreferrer">KIRO.md</a>
+      <a href="https://github.com/df478/governed-core/blob/main/LICENSE" data-es="Licencia MIT" target="_blank" rel="noopener noreferrer">MIT License</a>
+    </nav>
+  </footer>
 </div>
 <script>
   // Live links: set them in one place after deploying, e.g. docs/index.html?compliance=https://...&support=https://...
@@ -212,6 +270,39 @@
     });
     media.addEventListener("change", paint);
     paint();
+
+    // Status lights: is each app running on this computer? (Only localhost is asked, nothing else.)
+    const SAY = { en: { up: "running", down: "not running yet: see step", wait: "checking…" },
+                  es: { up: "corriendo", down: "todavía no corre: ver paso", wait: "comprobando…" } };
+    const state = {};
+    const lang = () => document.documentElement.lang === "es" ? "es" : "en";
+    function draw() {
+      document.querySelectorAll(".dot-status").forEach((el) => {
+        const s = state[el.id] || "wait", n = el.dataset.name;
+        el.classList.toggle("up", s === "up"); el.classList.toggle("down", s === "down");
+        el.querySelector(".st-text").textContent = `App ${n}: ${SAY[lang()][s]}${s === "down" ? " " + (Number(n) + 1) : ""}`;
+      });
+    }
+    async function check() {
+      await Promise.all([...document.querySelectorAll(".dot-status")].map(async (el) => {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+        try { await fetch(`http://127.0.0.1:${el.dataset.port}/health`, { mode: "no-cors", cache: "no-store", signal: ctl.signal }); state[el.id] = "up"; }
+        catch { state[el.id] = "down"; }
+        clearTimeout(t);
+      }));
+      draw();
+    }
+    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", draw));
+    draw(); check(); setInterval(check, 5000);
+
+    // Copy buttons for the commands.
+    document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+      const text = b.parentElement.querySelector("code").textContent;
+      try { await navigator.clipboard.writeText(text); }
+      catch { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges(); }
+      const old = b.textContent; b.textContent = lang() === "es" ? "Copiado" : "Copied"; b.classList.add("done");
+      setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1500);
+    }));
   })();
 </script>
 </body>
