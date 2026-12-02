@@ -6,41 +6,80 @@
   <title>Governed Core: rules, limits and a paper trail for any AI app</title>
   <meta name="description" content="A small template that gives any AI app access rules, budget limits, human review and a tamper-evident audit log. Two apps built on it.">
   <style>
-    :root { --bg:#0e1622; --panel:#152234; --line:#24354d; --text:#e9eef6; --muted:#9fb0c6; --brand:#6fb2ff; --ok:#6fdc9c; --warn:#ffc866; --bad:#ff8d8d; --info:#8dbcff; }
-    @media (prefers-color-scheme: light) { :root { --bg:#f4f6f9; --panel:#fff; --line:#dde3ea; --text:#16202b; --muted:#596678; --brand:#0b5cad; --ok:#0f6b3a; --warn:#8a5a00; --bad:#a11a1a; --info:#1d4f91; } }
+    /* Same design as the apps (designs/ Stitch): local fonts, navy + pine teal, light and dark. */
+    @font-face { font-family: "Wix Madefor Display"; src: url("fonts/wix-madefor-display.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+    @font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: "Red Hat Mono"; src: url("fonts/red-hat-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+    :root {
+      color-scheme: light;
+      --display: "Wix Madefor Display", "Segoe UI", system-ui, sans-serif; --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif; --mono: "Red Hat Mono", ui-monospace, Consolas, monospace;
+      --bg: #F9F9FF; --panel: #FFFFFF; --panel-2: #F2F3FB; --text: #191C21; --muted: #424751; --line: #E1E2E9;
+      --navy: #001B3C; --navy-2: #143A6B; --navy-text: #E6EEFA; --navy-muted: #98ACD1; --blue: #004485; --blue-soft: #D5E3FF;
+      --teal: #0D6E5C; --teal-soft: #D3F4EC; --teal-dark: #072822;
+      --ok: #0E6238; --ok-bg: #DFF4E8; --info: #164A8A; --info-bg: #E2EDFC; --bad: #BA1A1A; --bad-bg: #FFDAD6;
+      --shadow: 0 1px 2px rgba(25,28,33,.06), 0 1px 3px rgba(25,28,33,.05); --shadow-md: 0 6px 18px rgba(25,28,33,.10);
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+      color-scheme: dark; --bg: #111319; --panel: #191C21; --panel-2: #1D2025; --text: #E1E2E9; --muted: #C2C6D3; --line: #32353A;
+      --blue: #A8C8FF; --blue-soft: #334767; --teal: #7FD6C2; --teal-soft: #0E3931; --ok: #6FDC9C; --ok-bg: #123823; --info: #8DBCFF; --info-bg: #152B47;
+      --bad: #FFB4AB; --bad-bg: #93000A; --shadow: none; --shadow-md: 0 6px 18px rgba(0,0,0,.35); } }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --bg: #111319; --panel: #191C21; --panel-2: #1D2025; --text: #E1E2E9; --muted: #C2C6D3; --line: #32353A;
+      --blue: #A8C8FF; --blue-soft: #334767; --teal: #7FD6C2; --teal-soft: #0E3931; --ok: #6FDC9C; --ok-bg: #123823; --info: #8DBCFF; --info-bg: #152B47;
+      --bad: #FFB4AB; --bad-bg: #93000A; --shadow: none; --shadow-md: 0 6px 18px rgba(0,0,0,.35); }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
-    a { color: var(--brand); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
-    header { padding: 3.5rem 0 2rem; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .lang { display: flex; gap: .3rem; }
-    .lang button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: .2rem .7rem; cursor: pointer; font: inherit; }
-    .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--brand); }
-    .eyebrow { color: var(--brand); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
-    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: .4rem 0 1rem; max-width: 18ch; }
-    .lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
-    .cta { display: flex; gap: .7rem; flex-wrap: wrap; margin: 1.6rem 0 0; }
-    .btn { display: inline-block; padding: .7rem 1.2rem; border-radius: 10px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--panel); }
-    .btn.primary { background: var(--brand); color: #08121f; border-color: var(--brand); }
-    section { padding: 2.2rem 0; border-top: 1px solid var(--line); }
-    h2 { font-size: 1.6rem; margin: 0 0 1rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem; }
-    .card h3 { margin: .2rem 0 .5rem; }
+    body { margin: 0; font: 400 1rem/1.6 var(--body); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 3px solid #F2A900; outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; }
+    header { margin: 24px 0 8px; padding: 32px 48px 48px; border-radius: 16px; color: var(--navy-text);
+      background: radial-gradient(120% 140% at 100% 0%, var(--navy-2) 0%, var(--navy) 55%, var(--teal-dark) 100%); box-shadow: var(--shadow-md); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 40px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--navy-muted); font: 600 .75rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--ghost) center / contain no-repeat; mask: var(--ghost) center / contain no-repeat; }
+    .switches { display: flex; gap: 8px; }
+    .lang { display: inline-flex; gap: 4px; padding: 4px; border-radius: 8px; background: rgba(255,255,255,.08); }
+    .lang button, #theme { background: none; border: 0; color: var(--navy-muted); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: 600 .8125rem/1.4 var(--mono); }
+    .lang button[aria-pressed="true"] { background: var(--navy-text); color: var(--navy); }
+    #theme { background: rgba(255,255,255,.08); min-width: 36px; font-size: .95rem; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.08; font-weight: 700; margin: 0 0 16px; max-width: 17ch; color: #fff; text-wrap: balance; }
+    .lead { font-size: 1.125rem; color: var(--navy-muted); max-width: 60ch; margin: 0; text-wrap: pretty; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px; font: 600 .9375rem/1 var(--body); text-decoration: none;
+      border: 1px solid rgba(255,255,255,.25); color: var(--navy-text); background: rgba(255,255,255,.06); transition: transform .12s ease-out, background .12s ease-out; }
+    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.12); }
+    #link-compliance { background: #0D6E5C; border-color: #0D6E5C; color: #fff; }
+    #link-support { background: #0B5CAD; border-color: #0B5CAD; color: #fff; }
+    section { padding: 48px 0 8px; }
+    h2 { font-size: 1.75rem; font-weight: 600; margin: 0 0 20px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+    .card h3 { margin: 4px 0 8px; font-size: 1.125rem; font-weight: 600; }
+    .card:has(.tag.c) { border-top: 4px solid var(--teal); }
+    .card:has(.tag.s) { border-top: 4px solid #0B5CAD; }
+    .card:has(.tag.y) { border-top: 4px dashed var(--muted); }
     .muted { color: var(--muted); }
-    .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: .1rem .55rem; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); margin: 0 .3rem .3rem 0; }
-    .flow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
-    .flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .75rem; font-weight: 600; }
+    .tag { display: inline-block; font: 600 .75rem/1.5 var(--body); padding: 2px 10px; border-radius: 99px; background: var(--panel-2); color: var(--muted); margin: 0 6px 6px 0; }
+    .tag.c { background: var(--teal-soft); color: var(--teal); } .tag.s { background: var(--blue-soft); color: var(--blue); }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 16px; counter-reset: s; }
+    .flow span { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--ok); border-radius: 8px; padding: 10px 14px; font-weight: 600; box-shadow: var(--shadow); }
+    .flow span::before { content: counter(s) ". "; font-family: var(--mono); color: var(--ok); }
     .flow i { color: var(--muted); font-style: normal; }
-    .flow .stop { border-color: var(--bad); color: var(--bad); } .flow .wait { border-color: var(--info); color: var(--info); }
-    .nums { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-    .num b { display: block; font-size: 2rem; line-height: 1.1; color: var(--ok); }
-    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; }
-    footer { padding: 2rem 0 3rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .9rem; }
-    code { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0 .35rem; }
+    .flow .wait { border-top-color: var(--info); } .flow .wait::before { color: var(--info); }
+    .nums { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .num b { display: block; font: 700 2.25rem/1.1 var(--display); color: var(--ok); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    table { border-collapse: collapse; width: 100%; font-size: .9375rem; margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font: 600 .75rem/1.4 var(--body); text-transform: uppercase; letter-spacing: .05em; background: var(--panel-2); }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--muted); font-weight: 600; }
+    footer { margin-top: 48px; padding: 24px 0 48px; color: var(--muted); border-top: 1px solid var(--line); font-size: .875rem; display: flex; align-items: center; gap: 8px; }
+    footer::before { content: ""; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--ghost) center / contain no-repeat; mask: var(--ghost) center / contain no-repeat; }
+    code { font-family: var(--mono); font-size: .875em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+    :root { --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 10C20.95 10 12 18.95 12 30v20l6.5-4.5L25 50l7-4.5 7 4.5 6.5-4.5L52 50V30c0-11.05-8.95-20-20-20Zm-6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z'/%3E%3C/svg%3E"); }
+    @media (max-width: 640px) { header { padding: 24px 20px 32px; } .top { margin-bottom: 24px; } .wrap { padding: 0 16px; } section { padding-top: 32px; } }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
   </style>
 </head>
 <body>
@@ -48,10 +87,10 @@
   <header>
     <div class="top">
       <span class="eyebrow" data-es="Plantilla Skeleton Crew">Skeleton Crew template</span>
-      <div class="lang" role="group" aria-label="Language">
+      <div class="switches"><div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="es" aria-pressed="false">ES</button>
-      </div>
+      </div><button type="button" id="theme" aria-label="Switch theme">&#9790;</button></div>
     </div>
     <h1 data-es="Reglas, límites y un registro para cualquier app de IA">Rules, limits and a paper trail for any AI app</h1>
     <p class="lead" data-es="Una empresa no puede usar un chatbot que lee documentos ocultos, gasta sin límite o responde preguntas riesgosas sin que una persona revise. Governed Core es una plantilla pequeña que resuelve eso una vez, para cualquier app.">A company cannot use a chatbot that reads hidden documents, spends without limit, or answers risky questions with no person checking. Governed Core is a small template that solves this once, for any app.</p>
@@ -84,17 +123,17 @@
     <h2 data-es="Dos apps, un mismo núcleo">Two apps, one core</h2>
     <div class="grid">
       <div class="card">
-        <span class="tag" data-es="App 1">App 1</span><span class="tag" data-es="Banco ficticio">Fictional bank</span>
+        <span class="tag c" data-es="App 1">App 1</span><span class="tag" data-es="Banco ficticio">Fictional bank</span>
         <h3 data-es="Asistente de Cumplimiento">Compliance Assistant</h3>
         <p class="muted" data-es="Para el personal de un banco. Responde sobre políticas internas con la cita exacta, muestra cuando dos documentos se contradicen y retiene las preguntas regulatorias para un oficial de cumplimiento.">For bank staff. Answers internal policy questions with the exact quote, shows when two documents disagree, and holds regulatory questions for a compliance officer.</p>
       </div>
       <div class="card">
-        <span class="tag" data-es="App 2">App 2</span><span class="tag" data-es="Mesa de ayuda TI">IT help desk</span>
+        <span class="tag s" data-es="App 2">App 2</span><span class="tag" data-es="Mesa de ayuda TI">IT help desk</span>
         <h3 data-es="Copiloto de Soporte Interno">Internal Support Copilot</h3>
         <p class="muted" data-es="Para cualquier empleado. Un chat que da pasos desde procedimientos de TI, recuerda la conversación, prepara un ticket cuando los pasos fallan y envía los pedidos de acceso a un líder de soporte.">For any employee. A chat that gives steps from IT procedures, remembers the conversation, drafts a ticket when the steps fail, and sends access requests to a support lead.</p>
       </div>
       <div class="card">
-        <span class="tag" data-es="App 3, la tuya">App 3, yours</span>
+        <span class="tag y" data-es="App 3, la tuya">App 3, yours</span>
         <h3 data-es="Una nueva app en un comando">A new app in one command</h3>
         <p class="muted" data-es="La plantilla crea una app completa con página, reglas y pruebas que ya pasan:">The template makes a full app with a page, rules and tests that already pass:</p>
         <p><code>python -m scaffold hr --roles employee,manager</code></p>
@@ -151,6 +190,17 @@
     document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => set(b.dataset.lang)));
     const start = localStorage.getItem("govLang") || ((navigator.language || "").startsWith("es") ? "es" : "en");
     if (start === "es") set("es");
+
+    // Light / dark: follows the system until the switch is used (same key as the apps).
+    const root = document.documentElement, btn = document.getElementById("theme");
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const saved = localStorage.getItem("govTheme");
+    if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+    const current = () => root.dataset.theme || (media.matches ? "dark" : "light");
+    const paint = () => { const d = current() === "dark"; btn.textContent = d ? "\u2600" : "\u263E"; btn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
+    btn.addEventListener("click", () => { root.dataset.theme = current() === "dark" ? "light" : "dark"; localStorage.setItem("govTheme", root.dataset.theme); paint(); });
+    media.addEventListener("change", paint);
+    paint();
   })();
 </script>
 </body>
