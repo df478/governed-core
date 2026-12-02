@@ -80,6 +80,7 @@
     :root { --ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 10C20.95 10 12 18.95 12 30v20l6.5-4.5L25 50l7-4.5 7 4.5 6.5-4.5L52 50V30c0-11.05-8.95-20-20-20Zm-6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z'/%3E%3C/svg%3E"); }
     @media (max-width: 640px) { header { padding: 24px 20px 32px; } .top { margin-bottom: 24px; } .wrap { padding: 0 16px; } section { padding-top: 32px; } }
     @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   </style>
 </head>
 <body>
@@ -198,7 +199,17 @@
     if (saved === "light" || saved === "dark") root.dataset.theme = saved;
     const current = () => root.dataset.theme || (media.matches ? "dark" : "light");
     const paint = () => { const d = current() === "dark"; btn.textContent = d ? "\u2600" : "\u263E"; btn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
-    btn.addEventListener("click", () => { root.dataset.theme = current() === "dark" ? "light" : "dark"; localStorage.setItem("govTheme", root.dataset.theme); paint(); });
+    btn.addEventListener("click", () => {
+      const next = current() === "dark" ? "light" : "dark";
+      const apply = () => { root.dataset.theme = next; localStorage.setItem("govTheme", next); paint(); };
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
+      // The new theme grows as a circle from the button until it covers the whole page.
+      const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(apply).ready.then(() => root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: "cubic-bezier(.2, 0, 0, 1)", pseudoElement: "::view-transition-new(root)" }));
+    });
     media.addEventListener("change", paint);
     paint();
   })();

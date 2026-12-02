@@ -28,9 +28,17 @@
     paint(b);
     b.addEventListener("click", () => {
       const next = current() === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      localStorage.setItem(KEY, next);
-      paint(b);
+      const apply = () => { root.dataset.theme = next; localStorage.setItem(KEY, next); paint(b); };
+      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || still) { apply(); return; }
+      // The new theme grows as a circle from the button until it covers the whole page.
+      const r = b.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(apply).ready.then(() => {
+        root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+          { duration: 550, easing: "cubic-bezier(.2, 0, 0, 1)", pseudoElement: "::view-transition-new(root)" });
+      });
     });
     if (media && media.addEventListener) media.addEventListener("change", () => paint(b));
     host.append(b);
