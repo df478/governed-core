@@ -142,9 +142,12 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: var(--s-xl) var(-
 .title-row { display: flex; gap: var(--s-md); align-items: flex-start; }
 .title-row .lead { margin-bottom: var(--s-lg); }
 .ghost-mark { flex: none; width: 56px; height: 56px; padding: 8px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
-  animation: haunt 6s ease-in-out infinite; }
-/* The ghost never moves (any move made the thin lines shimmer); it only fades a little, slowly. */
-@keyframes haunt { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  display: block; animation: haunt 6s ease-in-out infinite; }
+/* The wrapper floats, not the SVG: moving the SVG itself made its thin lines shimmer. The wrapper is
+   drawn once as a layer and slid by the GPU, so it glides. The SVG only fades a little. */
+.ghost-wrap { flex: none; display: inline-block; animation: float 6s ease-in-out infinite; will-change: transform; }
+@keyframes float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+@keyframes haunt { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 @media (max-width: 480px) { .ghost-mark { width: 44px; height: 44px; padding: 6px; } }
 .section .muted { font-family: var(--font-body); font-weight: 400; margin-left: var(--s-xs); }
 
