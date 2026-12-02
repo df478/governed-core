@@ -139,6 +139,13 @@ main { width: 100%; max-width: 960px; margin: 0 auto; padding: var(--s-xl) var(-
 .page-title { font-size: 1.75rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .lead { color: var(--muted); margin: var(--s-xs) 0 var(--s-lg); max-width: 66ch; text-wrap: pretty; }
 .section { margin-top: var(--s-xl); font-size: 1.0625rem; }
+.title-row { display: flex; gap: var(--s-md); align-items: flex-start; }
+.title-row .lead { margin-bottom: var(--s-lg); }
+.ghost-mark { flex: none; width: 56px; height: 56px; padding: 8px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
+  animation: haunt 6s ease-in-out infinite; }
+/* The ghost never moves (any move made the thin lines shimmer); it only fades a little, slowly. */
+@keyframes haunt { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (max-width: 480px) { .ghost-mark { width: 44px; height: 44px; padding: 6px; } }
 .section .muted { font-family: var(--font-body); font-weight: 400; margin-left: var(--s-xs); }
 
 /* -- controls ----------------------------------------------------------------------------------- */
