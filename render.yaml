@@ -1,0 +1,29 @@
+# Render Blueprint: the two apps and the home page, all on the free plan.
+# Render -> New -> Blueprint -> pick this repository. Render reads this file and creates the three services.
+# The apps run the keyless demo model. To use Groq, add GROQ_API_KEY and COMPLIANCE_LLM / SUPPORT_LLM
+# in each service's Environment tab (never in this file): every visitor would then spend your Groq quota.
+services:
+  - type: web
+    name: governed-compliance
+    runtime: docker
+    plan: free
+    dockerfilePath: ./app-compliance/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: web
+    name: governed-support
+    runtime: docker
+    plan: free
+    dockerfilePath: ./app-support/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: web
+    name: governed-home
+    runtime: static
+    staticPublishPath: ./docs
+    buildCommand: ""
+    autoDeploy: true

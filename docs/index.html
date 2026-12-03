@@ -234,10 +234,20 @@
   </footer>
 </div>
 <script>
-  // Live links: set them in one place after deploying, e.g. docs/index.html?compliance=https://...&support=https://...
+  // Live links. Put the deployed addresses here once (Render shows them on each service's page).
+  // When this page is opened online, the buttons and the status lights use them; opened from disk, it uses 127.0.0.1.
+  const LIVE = { compliance: "", support: "" };
   (function () {
     const q = new URLSearchParams(location.search);
-    for (const k of ["compliance", "support", "repo"]) { const v = q.get(k); if (v && /^https:\/\//.test(v)) document.getElementById("link-" + k).href = v; }
+    const online = location.protocol === "https:" || location.protocol === "http:" && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    const base = {};
+    for (const k of ["compliance", "support"]) {
+      const v = q.get(k) || (online ? LIVE[k] : "");
+      if (v && /^https:\/\//.test(v)) { base[k] = v.replace(/\/$/, ""); document.getElementById("link-" + k).href = base[k]; }
+    }
+    const repo = q.get("repo"); if (repo && /^https:\/\//.test(repo)) document.getElementById("link-repo").href = repo;
+    if (online && base.compliance) document.getElementById("run").hidden = true;  // the live demo needs no install steps
+    window.__govBase = base;
     const en = new Map();
     document.querySelectorAll("[data-es]").forEach((el) => en.set(el, el.textContent));
     function set(lang) {
@@ -279,14 +289,18 @@
     function draw() {
       document.querySelectorAll(".dot-status").forEach((el) => {
         const s = state[el.id] || "wait", n = el.dataset.name;
+        const live = (window.__govBase || {})[el.id.replace("st-", "")];
         el.classList.toggle("up", s === "up"); el.classList.toggle("down", s === "down");
-        el.querySelector(".st-text").textContent = `App ${n}: ${SAY[lang()][s]}${s === "down" ? " " + (Number(n) + 1) : ""}`;
+        const waking = lang() === "es" ? "despertando (plan gratis, hasta un minuto)…" : "waking up (free plan, up to a minute)…";
+        el.querySelector(".st-text").textContent = `App ${n}: ${s === "down" && live ? waking : SAY[lang()][s]}${s === "down" && !live ? " " + (Number(n) + 1) : ""}`;
       });
     }
     async function check() {
       await Promise.all([...document.querySelectorAll(".dot-status")].map(async (el) => {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
-        try { await fetch(`http://127.0.0.1:${el.dataset.port}/health`, { mode: "no-cors", cache: "no-store", signal: ctl.signal }); state[el.id] = "up"; }
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), (window.__govBase || {})[el.id.replace("st-", "")] ? 8000 : 1500);
+        const live = (window.__govBase || {})[el.id.replace("st-", "")];
+        const url = live ? `${live}/health` : `http://127.0.0.1:${el.dataset.port}/health`;
+        try { await fetch(url, { mode: "no-cors", cache: "no-store", signal: ctl.signal }); state[el.id] = "up"; }
         catch { state[el.id] = "down"; }
         clearTimeout(t);
       }));
