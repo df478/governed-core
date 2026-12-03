@@ -3,8 +3,12 @@
 **Rules, limits and a paper trail for any AI app.** A small Python template (Skeleton Crew category) that gives an AI
 assistant the controls a real company needs before it can trust one, and two very different apps built on it.
 
-> **Start here:** open the project home page, [`docs/index.html`](docs/index.html) (double-click the file, no server
-> needed). It explains the idea in one screen, in English or Spanish, and links to both apps.
+> **Live demo:** [governed-home.onrender.com](https://governed-home.onrender.com) (home page) ·
+> [Compliance Assistant](https://governed-compliance.onrender.com) · [Support Copilot](https://governed-support.onrender.com).
+> Free plan: the first visit after a quiet spell can take up to a minute to wake up.
+>
+> **Offline:** open [`docs/index.html`](docs/index.html) (double-click the file, no server needed). It explains the idea
+> in one screen, in English or Spanish, and links to both apps.
 
 ---
 

@@ -236,7 +236,7 @@
 <script>
   // Live links. Put the deployed addresses here once (Render shows them on each service's page).
   // When this page is opened online, the buttons and the status lights use them; opened from disk, it uses 127.0.0.1.
-  const LIVE = { compliance: "", support: "" };
+  const LIVE = { compliance: "https://governed-compliance.onrender.com", support: "https://governed-support.onrender.com" };
   (function () {
     const q = new URLSearchParams(location.search);
     const online = location.protocol === "https:" || location.protocol === "http:" && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
