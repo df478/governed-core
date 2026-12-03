@@ -17,7 +17,10 @@ Companies want AI assistants that answer from their own documents. Most cannot s
 - **spends without limit**: one person or one bug can burn the monthly AI budget;
 - **leaves no trail**: later, nobody can prove which documents were used, which model answered, or who approved.
 
-Every team rebuilds the same fixes, badly, inside each app.
+Every team rebuilds the same fixes, badly, inside each app. The numbers show it:
+
+- **At least half** of generative AI projects were abandoned after the proof of concept, citing poor data quality, inadequate risk controls, escalating costs or unclear value ([Gartner](https://www.gartner.com/en/articles/genai-project-failure)).
+- **13 %** of organizations reported breaches of AI models or applications, and **97 %** of those lacked proper AI access controls ([IBM, Cost of a Data Breach Report 2025](https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications,-97-of-which-reported-lacking-proper-ai-access-controls)).
 
 ## The idea
 
