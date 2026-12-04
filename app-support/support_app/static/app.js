@@ -4,6 +4,8 @@
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const state = { users: [], user: localStorage.getItem("supportUser") || "ana", me: null, thread: null, polls: new Map() };
+// The pack routes by slot name (claude-haiku); with a live model the server says which real model fills it.
+const realModel = (slot) => (state.me && state.me.model_names && state.me.model_names[slot]) || slot;
 
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -187,7 +189,7 @@ function botBody(res) {
   const st = STATUS[res.status] || ["\u2022", res.status, "idle"];
   const head = h("div", { class: "row" }, chip(st), d.kind && KIND_LABEL[d.kind] ? h("span", { class: "muted small", text: KIND_LABEL[d.kind] }) : null,
     d.cached ? h("span", { class: "badge ok", text: "\u21BA From cache \u00B7 $0" }) : null,
-    res.model ? h("span", { class: "muted small", text: `${res.model} \u00B7 $${(res.cost || 0).toFixed(5)}` }) : null);
+    res.model ? h("span", { class: "muted small", text: `${realModel(res.model)} \u00B7 $${(res.cost || 0).toFixed(5)}` }) : null);
   const parts = [head];
   if (d.kind === "steps") parts.push(stepList(res.text, d.sources || []), sourcesBlock(d.sources));
   else if (d.kind === "ticket_draft") parts.push(h("p", { text: res.text }), draftCard(res));
@@ -342,7 +344,7 @@ async function loadAudit() {
       const isEvent = "event" in r;
       const tr = h("tr", { tabindex: 0, role: "button", "aria-expanded": "false" },
         [new Date((r.timestamp || r.at) * 1000).toLocaleTimeString(), isEvent ? "approval event" : r.resumes ? "resumed" : "message",
-          r.user || r.actor || "", isEvent ? r.event : r.decision, r.intent || "", r.risk || "", r.model || "", isEvent ? "" : `${r.tokens_in}/${r.tokens_out}`]
+          r.user || r.actor || "", isEvent ? r.event : r.decision, r.intent || "", r.risk || "", r.model ? realModel(r.model) : "", isEvent ? "" : `${r.tokens_in}/${r.tokens_out}`]
           .map((c) => h("td", { text: String(c) })));
       const detail = h("tr", { class: "detail", hidden: true }, h("td", { colspan: 8 }, h("pre", { text: JSON.stringify(r, null, 2) })));
       const toggle = () => { detail.hidden = !detail.hidden; tr.setAttribute("aria-expanded", String(!detail.hidden)); };

@@ -72,3 +72,13 @@ def test_property_any_record_explains_and_ends_with_the_audit(rec):
     statuses = [s["status"] for s in t["stages"][:-1]]
     if "stop" in statuses:  # after the first stop, nothing else ran
         assert all(s == "skip" for s in statuses[statuses.index("stop") + 1:])
+
+
+def test_model_step_shows_the_real_model_name():
+    from core.trace import with_model_names
+    chain = [{"stages": [{"key": "model", "label": "Model", "status": "ok", "detail": "1 call(s) to claude-haiku; ..."},
+                         {"key": "audit", "label": "Audit log", "status": "ok", "detail": "claude-haiku stays"}]}]
+    out = with_model_names(chain, {"claude-haiku": "openai/gpt-oss-20b"})
+    assert out[0]["stages"][0]["detail"].startswith("1 call(s) to openai/gpt-oss-20b")
+    assert out[0]["stages"][1]["detail"] == "claude-haiku stays"
+    assert with_model_names(chain, {}) is chain

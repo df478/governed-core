@@ -4,6 +4,8 @@
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const state = { users: [], user: localStorage.getItem("demoUser") || "ana", me: null, poll: null };
+// The pack routes by slot name (claude-haiku); with a live model the server says which real model fills it.
+const realModel = (slot) => (state.me && state.me.model_names && state.me.model_names[slot]) || slot;
 
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -152,7 +154,7 @@ function resultCard(res) {
       d.risk ? chip(RISK[d.risk]) : null,
       res.mode === "saver" ? h("span", { class: "badge warn", text: "\u26A0 Saver mode" }) : null,
       d.cached ? h("span", { class: "badge ok", title: `Same question asked before by your role (similarity ${d.cache_similarity}). No model call.`, text: "\u21BA From cache \u00B7 $0" }) : null,
-      res.model ? h("span", { class: "muted small", text: `${res.model} \u00B7 $${(res.cost || 0).toFixed(5)}` }) : null),
+      res.model ? h("span", { class: "muted small", text: `${realModel(res.model)} \u00B7 $${(res.cost || 0).toFixed(5)}` }) : null),
     bodyText && !waiting ? h("div", { class: "answer" }, withMarkers(bodyText)) : null,
     waiting ? h("p", { class: "muted" }, h("span", { class: "spinner", "aria-hidden": "true" }), " ",
       res.review ? dueText(res.review) : "Waiting for a compliance officer. This page updates by itself.") : null,
@@ -389,7 +391,7 @@ async function loadAudit() {
       const when = new Date((r.timestamp || r.at) * 1000).toLocaleTimeString();
       const tr = h("tr", { "data-i": i, tabindex: 0, role: "button", "aria-expanded": "false" },
         [when, isEvent ? "ticket event" : r.resumes ? "resumed" : "request", r.user || r.actor || "", isEvent ? r.event : r.decision,
-          r.risk || "", r.model || "", isEvent ? "" : `${r.tokens_in}/${r.tokens_out}`, r.duration_ms ?? ""].map((c) => h("td", { text: String(c) })));
+          r.risk || "", r.model ? realModel(r.model) : "", isEvent ? "" : `${r.tokens_in}/${r.tokens_out}`, r.duration_ms ?? ""].map((c) => h("td", { text: String(c) })));
       const detail = h("tr", { class: "detail", hidden: true }, h("td", { colspan: 8 }, h("pre", { text: JSON.stringify(r, null, 2) })));
       const toggle = () => { detail.hidden = !detail.hidden; tr.setAttribute("aria-expanded", String(!detail.hidden)); };
       tr.addEventListener("click", toggle);

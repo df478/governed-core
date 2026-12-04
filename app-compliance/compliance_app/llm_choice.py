@@ -46,6 +46,11 @@ def apply(pack: Any) -> str:
     return out
 
 
+def model_names(pack: Any) -> dict[str, str]:
+    """Slot name -> the real model behind it, for the page. Empty with the demo model."""
+    return {slot: p["model"] for slot, p in pack.providers.items() if isinstance(p, dict) and p.get("model")}
+
+
 def multi_query() -> int:
     raw = os.environ.get("COMPLIANCE_MULTI_QUERY")
     if raw is None:

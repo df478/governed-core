@@ -146,6 +146,24 @@ def explain_chain(records: Iterable[dict], request_id: str) -> list[dict[str, An
     return chain
 
 
+def with_model_names(chain: list[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
+    """Show the real model behind each slot name (claude-haiku -> openai/gpt-oss-20b) in the Model step."""
+    if not names:
+        return chain
+    out = []
+    for t in chain:
+        stages = []
+        for s in t["stages"]:
+            if s["key"] == "model":
+                detail = s["detail"]
+                for slot, real in names.items():
+                    detail = detail.replace(slot, real)
+                s = {**s, "detail": detail}
+            stages.append(s)
+        out.append({**t, "stages": stages})
+    return out
+
+
 def requester_view(chain: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """What the person who asked may see. While the request still waits for a reviewer, hide which
     documents were found (held evidence never reaches the requester); everything else stays."""

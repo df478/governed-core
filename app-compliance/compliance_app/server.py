@@ -17,7 +17,7 @@ from compliance_app.demo_users import APPROVER_ROLES, AUDIT_ROLES, OPS_ROLES, US
 from compliance_app.ops import summarize
 from core import Governed, load_pack
 from core.guardrails import redact_pii
-from core.trace import explain_chain, requester_view
+from core.trace import explain_chain, requester_view, with_model_names
 from core.types import (
     Answer,
     Blocked,
@@ -74,6 +74,7 @@ def create_app(
     # Real model switch (COMPLIANCE_LLM=groq or hf). See compliance_app/llm_choice.py.
     model_label = llm_choice.apply(pack) if providers is None else llm_choice.DEMO_LABEL
     search_label = "meaning search (local MiniLM)" if llm_choice.apply_semantic(pack) else "word search"
+    model_names = llm_choice.model_names(pack)
 
     gov = Governed(
         pack,
@@ -154,7 +155,8 @@ def create_app(
     def me(user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
         r = user["role"]
         return {**user, "can": {"approve": r in APPROVER_ROLES, "audit": r in AUDIT_ROLES, "ops": r in OPS_ROLES},
-                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": model_label, "search_mode": search_label}
+                "demo": demo, "mode": mode_name(), "now": now(), "model_mode": model_label, "search_mode": search_label,
+                "model_names": model_names}
 
     @app.post("/api/ask")
     def ask(body: AskBody, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
@@ -216,7 +218,7 @@ def create_app(
         auditor = user["role"] in AUDIT_ROLES
         if not auditor and (not entry or entry["user"] != user["id"]):
             raise HTTPException(404, "unknown request")
-        chain = explain_chain(gov.audit.read(), request_id)
+        chain = with_model_names(explain_chain(gov.audit.read(), request_id), model_names)
         if not chain:
             raise HTTPException(404, "unknown request")
         return {"request_id": request_id, "chain": chain if auditor else requester_view(chain)}

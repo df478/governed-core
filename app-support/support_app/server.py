@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from core import Governed, load_pack
-from core.trace import explain_chain, requester_view
+from core.trace import explain_chain, requester_view, with_model_names
 from core.types import Answer, Blocked, BudgetExhausted, Pending, Request, Unavailable, result_from_dict, result_to_dict
 from plugins.hitl import AlreadyDecided, BadDecision, NotAllowed, UnknownTicket, review
 from support_app import llm_choice
@@ -85,6 +85,7 @@ def create_app(
     pack = load_pack(pack_dir or APP_DIR / "pack")
     model_label = llm_choice.apply(pack) if providers is None else llm_choice.DEMO_LABEL
     search_label = "meaning search (local MiniLM)" if llm_choice.apply_semantic(pack) else "word search"
+    model_names = llm_choice.model_names(pack)
     threads = ThreadStore(now)
     pack.services["threads"] = threads
     TicketStore.clock = staticmethod(now)  # ticket ages follow the same clock as the review deadlines
@@ -176,7 +177,7 @@ def create_app(
         r = user["role"]
         return {**user, "can": {"queue": r in QUEUE_ROLES, "approve": r in APPROVER_ROLES, "audit": r in AUDIT_ROLES,
                                 "ops": r in OPS_ROLES}, "demo": demo, "mode": mode_name(), "model_mode": model_label,
-                "search_mode": search_label}
+                "search_mode": search_label, "model_names": model_names}
 
     @app.post("/api/chat")
     def chat(body: ChatBody, user: dict[str, str] = Depends(current_user)) -> dict[str, Any]:
@@ -211,7 +212,7 @@ def create_app(
         auditor = user["role"] in AUDIT_ROLES
         if not auditor and (not entry or entry["user"] != user["id"]):
             raise HTTPException(404, "unknown request")
-        chain = explain_chain(gov.audit.read(), request_id)
+        chain = with_model_names(explain_chain(gov.audit.read(), request_id), model_names)
         if not chain:
             raise HTTPException(404, "unknown request")
         return {"request_id": request_id, "chain": chain if auditor else requester_view(chain)}

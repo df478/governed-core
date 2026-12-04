@@ -43,6 +43,12 @@ def test_outage_is_never_downgraded_by_the_model():
     assert d.priority == "P1"
 
 
+def test_steps_tried_come_from_the_thread_not_the_model():
+    given_steps = ["Sign in with your company account", "Switch the protocol to TCP"]
+    d = model_draft(json.dumps({**GOOD, "steps_tried": ["Reinstall VPN client"]}), rules(steps=given_steps))
+    assert d.steps_tried == given_steps
+
+
 def test_retry_once_then_rules():
     replies = iter(["nope", json.dumps(GOOD)])
     d, src = draft_with_model(lambda: next(replies), rules())

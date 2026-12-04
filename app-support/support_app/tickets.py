@@ -84,7 +84,9 @@ def model_draft(raw: str, rules: TicketDraft) -> TicketDraft:
         raise ValueError(f"invalid ticket draft: {e.error_count()} error(s)") from e
     if rules.priority == "P1" and d.priority != "P1":
         d = d.model_copy(update={"priority": "P1"})
-    if not d.steps_tried and rules.steps_tried:
+    # Steps tried are facts from the thread, never the model's guess: the model rewrote them
+    # into generic steps the user was never given.
+    if d.steps_tried != rules.steps_tried:
         d = d.model_copy(update={"steps_tried": rules.steps_tried})
     return d
 
