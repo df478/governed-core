@@ -1,0 +1,7 @@
+# Runtime packages for the Kiro Crew app (app.json): the MCP server runs both apps in process.
+# Kiro Crew installs these for the app on first start. For development use pip install -e ".[dev]".
+pyyaml>=6
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2
+httpx>=0.27

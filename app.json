@@ -1,0 +1,44 @@
+{
+  "name": "governed-core",
+  "version": "0.1.0",
+  "displayName": "Governed Core",
+  "description": "Rules, limits and a paper trail for any AI app. Two governed AI apps (a bank Compliance Assistant and an IT Support Copilot) as MCP tools: answers only from documents your role may read, risky answers and actions wait for a person, a budget caps spend, and every request writes a hash-chained audit record you can explain step by step.",
+  "author": "df478",
+  "iconPath": "assets/icon.png",
+  "tags": ["ai-governance", "compliance", "it-support", "rag", "human-in-the-loop", "audit", "mcp"],
+  "highlights": [
+    "Answers only from documents the role may read; hidden files never rank and never show up",
+    "Risky answers and every side-effect action wait for a named approver, then run once",
+    "Hash-chained audit log, and an explain tool that shows the path one request took",
+    "Same rules for an agent as for a person on the page: the tools call the apps' own routes",
+    "Runs with no API keys; a free Groq key switches on a real model"
+  ],
+  "useCases": [
+    "Ask the bank policy assistant a question as a demo employee and see the cited answer, or the hold for a compliance officer.",
+    "Chat with the IT support copilot: get steps from procedures, open a ticket, request access and approve it as a support lead."
+  ],
+  "configuration": [
+    "No setup: the apps run on a built-in demo model. Optional: set GROQ_API_KEY and COMPLIANCE_LLM=groq / SUPPORT_LLM=groq for a real model."
+  ],
+  "platform": { "os": ["windows", "macos", "linux"] },
+  "agents": ["agents/governed-assistant.json"],
+  "skills": ["skills/governed-core"],
+  "mcpServers": {
+    "governed-core": {
+      "command": "python",
+      "args": ["mcp_server/governed_mcp.py"],
+      "env": { "PYTHONIOENCODING": "utf-8" },
+      "autoApprove": ["list_users", "check_request", "list_approvals", "explain_request", "audit_verify"]
+    }
+  },
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      { "route": "/apps/governed-core", "label": "Governed Core", "icon": "ShieldCheck", "group": "Apps" }
+    ]
+  },
+  "permissions": {
+    "network": true,
+    "storage": true
+  }
+}

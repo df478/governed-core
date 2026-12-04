@@ -20,7 +20,23 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "app-compliance"), str(ROOT / "app-support")]
-DATA = Path(os.environ.get("GOVERNED_MCP_DATA") or ROOT / "audit" / "mcp")
+def _data_dir() -> Path:
+    """Where the apps keep their audit logs and files. Inside the repo when it is writable (a clone);
+    in the home folder when it is not (installed as a Kiro Crew app, where the app folder may be read-only)."""
+    if os.environ.get("GOVERNED_MCP_DATA"):
+        return Path(os.environ["GOVERNED_MCP_DATA"])
+    here = ROOT / "audit" / "mcp"
+    try:
+        here.mkdir(parents=True, exist_ok=True)
+        probe = here / ".write-test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return here
+    except OSError:
+        return Path.home() / ".governed-core" / "mcp"
+
+
+DATA = _data_dir()
 PROTOCOL = "2025-06-18"
 SERVER = {"name": "governed-core", "title": "Governed Core", "version": "0.1.0"}
 INSTRUCTIONS = (
