@@ -130,6 +130,14 @@ kirocrew app install https://github.com/df478/governed-core.git
 | Icon | `assets/icon.png` | The ghost, in the apps' teal and navy |
 | Packages | `requirements.txt` | Kiro Crew installs them for the app on first start |
 
+![The Governed Core page inside the Kiro Crew dashboard](docs/images/kirocrew-app.png)
+
+*The app's page in the Kiro Crew dashboard: live demo links with their status, the project links, and prompts to try with the agent.*
+
+![The Governed Core entry in the Kiro Crew sidebar](docs/images/kirocrew-app-sidebar.png)
+
+*Once enabled, the app gets its own ghost entry in the dashboard's sidebar.*
+
 The app reuses everything above: the same server the tests talk to, the same rules as the web pages. We scaffolded it with `kirocrew app init`, then checked it with a real `kirocrew app install` (`installed governed-core v0.1.0`). Enabling it asks the owner to trust a third-party app, which is the right default for code that runs on their machine. One change made it installable anywhere: the MCP server writes its audit files inside the repo when it can, and under the home folder when the app folder is read-only.
 
 ## 10. Kiro powers

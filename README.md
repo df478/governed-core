@@ -301,6 +301,8 @@ The repository root is also a **Kiro Crew app** (`app.json`). Installing it adds
 kirocrew app install https://github.com/df478/governed-core.git
 ```
 
+![The Governed Core page inside the Kiro Crew dashboard, with its ghost entry in the sidebar](docs/images/kirocrew-app-sidebar.png)
+
 Then open **Apps → Library**, pick **Governed Core** and **Enable** it (Kiro Crew asks you to trust a third-party app
 first). Kiro Crew installs `requirements.txt` for the app on first start. Open the **Governed Core** page, start a chat
 with **governed-assistant**, and paste one of its prompts.
