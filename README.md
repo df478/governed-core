@@ -285,6 +285,25 @@ Both apps run on the same core. Everything below lives in each app's folder.
 
 Each app has its own README with its scenarios and a "demo to production" table.
 
+### Install it as a Kiro Crew app
+
+The repository root is also a **Kiro Crew app** (`app.json`). Installing it adds, in one step:
+
+| Part | What you get |
+|---|---|
+| MCP server `governed-core` | The 9 tools below, running both apps in process |
+| Agent `governed-assistant` | Has only those tools, so it cannot answer from memory |
+| Skill `governed-core` | The demo people, the flows and how to report results |
+| Page **Governed Core** | Live demo links with status, prompts to copy, the tool list |
+
+```bash
+kirocrew app install https://github.com/df478/governed-core.git
+```
+
+Then open **Apps → Library**, pick **Governed Core** and **Enable** it (Kiro Crew asks you to trust a third-party app
+first). Kiro Crew installs `requirements.txt` for the app on first start. Open the **Governed Core** page, start a chat
+with **governed-assistant**, and paste one of its prompts.
+
 ### Use it from Kiro (MCP)
 
 `mcp_server/governed_mcp.py` exposes both apps as 9 MCP tools (ask, check, approve, explain, verify). The tools go
