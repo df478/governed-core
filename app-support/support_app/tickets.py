@@ -88,6 +88,9 @@ def model_draft(raw: str, rules: TicketDraft) -> TicketDraft:
     # into generic steps the user was never given.
     if d.steps_tried != rules.steps_tried:
         d = d.model_copy(update={"steps_tried": rules.steps_tried})
+    # When the model gives up on the system but the rules found it in the chat, keep the rules' answer.
+    if d.affected_system.strip().lower() in ("", "unknown") and rules.affected_system != "unknown":
+        d = d.model_copy(update={"affected_system": rules.affected_system})
     return d
 
 

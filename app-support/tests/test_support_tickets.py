@@ -49,6 +49,11 @@ def test_steps_tried_come_from_the_thread_not_the_model():
     assert d.steps_tried == given_steps
 
 
+def test_unknown_system_from_the_model_is_filled_by_the_rules():
+    d = model_draft(json.dumps({**GOOD, "affected_system": "unknown"}), rules())
+    assert d.affected_system == "VPN"
+
+
 def test_retry_once_then_rules():
     replies = iter(["nope", json.dumps(GOOD)])
     d, src = draft_with_model(lambda: next(replies), rules())
