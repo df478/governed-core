@@ -1,6 +1,6 @@
 # How Kiro was used
 
-Governed Core was built in **Kiro Crew** (the dashboard agent with memory, tools and hooks) from an empty folder to a template, five plugins, two apps, an MCP server and an app generator, with 456 tests. Everything Kiro used lives in [`.kiro/`](.kiro/), committed with the code.
+Governed Core was built in **Kiro Crew** (the dashboard agent with memory, tools and hooks) from an empty folder to a template, five plugins, two apps, an MCP server, an app generator and a Kiro Crew app, with 456 tests. Everything Kiro used lives in [`.kiro/`](.kiro/), committed with the code.
 
 The strategy in one line: **write the rule down before the code, make a machine check every rule, and let real failures change the spec.**
 
@@ -11,6 +11,7 @@ The strategy in one line: **write the rule down before the code, make a machine 
 | Hooks | 11 hooks in 4 files, 3 trigger types | Tests, release gates and a write guard run without being asked |
 | Custom agents | 3 agents | A builder that cannot touch the core, a reviewer that cannot edit, an assistant that cannot answer from memory |
 | MCP | 1 server we wrote, 9 tools | Kiro asks the apps under the same rules as a person on the page |
+| Kiro Crew app | `app.json` at the repo root | One install adds the MCP server, an agent, a skill and a dashboard page |
 | Property-based tests | 41 property tests (Hypothesis) | Found 5 bugs that the unit tests missed |
 
 ---
@@ -18,6 +19,7 @@ The strategy in one line: **write the rule down before the code, make a machine 
 ## 1. Kiro surfaces
 
 - **Kiro Crew** did the building: specs, code, tests, commits, live runs against Groq, and design work from mockups. Its memory carried decisions across days (for example "bank words stay in app 1", "the requester never sees a held draft"), so later sessions did not re-open settled choices.
+- **Kiro Crew is also where it runs.** The repo is a Kiro Crew app (section 9): `kirocrew app install` adds the tools, the agent, a skill and a page to anyone's dashboard.
 - **Kiro IDE / CLI** are the targets of the custom agents and the MCP config in `.kiro/agents/` and `.kiro/settings/mcp.json`, so anyone who opens the repo in Kiro gets the same agents and tools.
 - The difference we felt: Crew is best for long, multi-step work with memory (a spec, then 12 tasks, then a real-model run, then fixes); the IDE agents are best as narrow, permission-limited helpers inside the repo.
 
@@ -111,7 +113,26 @@ This turns the project's claim ("any AI client can be governed") from a slide in
 - **Ideas reused from two of the author's bootcamp projects**: hybrid search with re-ranking, a semantic answer cache, multi-query rewriting and RAGAS-style metrics, each added as an optional plugin, never inside the core.
 - **Design from mockups.** Screens were designed in Google Stitch, saved in `designs/`, and applied to plain HTML and CSS with local fonts (no CDN, no build step).
 
-## 9. Kiro powers
+## 9. A Kiro Crew app
+
+The repository root is a **Kiro Crew app**: [`app.json`](app.json) is its manifest. One command installs it:
+
+```bash
+kirocrew app install https://github.com/df478/governed-core.git
+```
+
+| Part | File | What it adds |
+|---|---|---|
+| MCP server `governed-core` | `mcp_server/governed_mcp.py` | The 9 tools; read-only ones are auto-approved |
+| Agent `governed-assistant` | `agents/governed-assistant.json` | Its only tools are the app's, so it cannot answer from memory |
+| Skill `governed-core` | `skills/governed-core/SKILL.md` | The demo people, the six flows, how to report results |
+| Page **Governed Core** | `ui/index.mjs` | Live demo links with status, prompts to copy, the tool list |
+| Icon | `assets/icon.png` | The ghost, in the apps' teal and navy |
+| Packages | `requirements.txt` | Kiro Crew installs them for the app on first start |
+
+The app reuses everything above: the same server the tests talk to, the same rules as the web pages. We scaffolded it with `kirocrew app init`, then checked it with a real `kirocrew app install` (`installed governed-core v0.1.0`). Enabling it asks the owner to trust a third-party app, which is the right default for code that runs on their machine. One change made it installable anywhere: the MCP server writes its audit files inside the repo when it can, and under the home folder when the app folder is read-only.
+
+## 10. Kiro powers
 
 We did not use Kiro powers in this build. The equivalent "bundled expertise" came from steering, the agents' permission rules, and the MCP server we wrote.
 

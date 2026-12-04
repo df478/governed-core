@@ -51,3 +51,14 @@ No change to how a request is decided: every item below reads or reuses the exis
 | The trace property test: a record with a missing field crashed the explainer | Every field is read with a default; a damaged record still explains |
 | The generator's own gate g2: a sample question shared 2 of 5 words with the open guide and got a false answer | Sample wording changed; the 30% rule stays |
 | The core guard found "AML" in a RAG docstring example | Example changed to a generic one; a test now keeps core and plugins free of app words |
+
+## R7. Kiro Crew app
+
+1. The repository root SHALL be a Kiro Crew app (`app.json`) that installs with `kirocrew app install <repo url>`.
+2. It SHALL add the MCP server (R4), an agent whose only tools are that server's, a skill with the demo flows, and a dashboard page.
+3. The page SHALL link to the live demos, show whether each one answers, and open links in a new tab.
+4. The MCP server SHALL still work when the installed app folder is read-only: its data then goes under the home folder.
+5. Enabling SHALL keep Kiro Crew's trust prompt for third-party apps. The app SHALL NOT ask to turn it off.
+
+- [x] 9. Kiro Crew app (R7): `app.json`, `agents/`, `skills/`, `ui/index.mjs`, `assets/icon.png`, `requirements.txt`; checked with a real `kirocrew app install`
+- [ ] 10. Enable it in the dashboard and run one prompt through the agent (needs the owner's trust click)

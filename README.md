@@ -330,6 +330,7 @@ app-compliance/  app 1: pack, server, page, golden set, tests
 app-support/     app 2: pack, server, page, golden set, tests
 packs/           three small example packs used by the core tests
 scaffold/        python -m scaffold <name>: make a new app
+app.json         the Kiro Crew app manifest (with agents/, skills/, ui/, assets/)
 mcp_server/      the MCP server for Kiro
 docs/            the project home page (index.html)
 designs/         the UI mockups the pages were built from
