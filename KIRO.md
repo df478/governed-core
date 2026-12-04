@@ -2,6 +2,8 @@
 
 Governed Core was built in **Kiro Crew** (the dashboard agent with memory, tools and hooks) from an empty folder to a template, five plugins, two apps, an MCP server, an app generator and a Kiro Crew app, with 456 tests. Everything Kiro used lives in [`.kiro/`](.kiro/), committed with the code.
 
+Watch it working in 3 minutes: [youtu.be/WtFejrKsejU](https://youtu.be/WtFejrKsejU).
+
 The strategy in one line: **write the rule down before the code, make a machine check every rule, and let real failures change the spec.**
 
 | Kiro feature | In this repo | What it changed |
