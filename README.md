@@ -87,6 +87,7 @@ ticket Queue.
 **Extend it**
 - `python -m scaffold <name>` makes a third app (pack, page, golden set, gates and tests that already pass).
 - An **MCP server** lets Kiro or any agent ask both apps under the same rules as a person.
+- A **Kiro Crew app**: one `kirocrew app install` adds the tools, an agent, a skill and a dashboard page.
 - Optional local meaning search (MiniLM) and re-ranker, multi-query rewriting, all as plugins.
 
 All documents, people and companies are invented.
